@@ -7,14 +7,19 @@
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
+<script src="/config.js"></script>
 </head>
 <body>
 <nav class="nav"><a href="/" class="logo">Zentynal <span>Hub</span></a></nav>
 <div class="wrap"><div class="card">
   <h1>Loading your <em>key</em></h1>
   <p>One moment…</p>
-  <a class="btn" href="https://zertyl.app.n8n.cloud/webhook/zentkey/claim">Click here if nothing happens</a>
+  <a class="btn" id="fallback" href="#">Click here if nothing happens</a>
 </div></div>
-<script>location.replace('https://zertyl.app.n8n.cloud/webhook/zentkey/claim');</script>
+<script>
+var target = window.ZENT_API + '/claim';
+document.getElementById('fallback').href = target;
+location.replace(target);
+</script>
 </body>
 </html>

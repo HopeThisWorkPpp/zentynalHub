@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
+<script src="/config.js"></script>
 </head>
 <body>
 <nav class="nav"><a href="/" class="logo">Zentynal <span>Hub</span></a></nav>
@@ -15,10 +16,9 @@
   <p>Taking you to the key steps…</p>
 </div></div>
 <script>
-var API = 'https://zertyl.app.n8n.cloud/webhook/zentkey';
 var hwid = new URLSearchParams(location.search).get('hwid');
 if (hwid) {
-  location.replace(API + '/getkey?hwid=' + encodeURIComponent(hwid));
+  location.replace(window.ZENT_API + '/getkey?hwid=' + encodeURIComponent(hwid));
 } else {
   document.getElementById('box').innerHTML = '<h1>Open this from the <em>game</em></h1><p>Run the loader, then press <strong>Get Key</strong> in the key screen. This link needs your device ID, which the key screen adds for you.</p><a class="btn" href="/">Back to home</a>';
 }
