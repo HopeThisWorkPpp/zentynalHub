@@ -65,8 +65,7 @@ function getCookiePuid(request) {
 
 function keyPage(puid) {
   const inner =
-    '<h1>Get your <em>key</em></h1><p>Step 1: join the Discord. Step 2: finish the link to get your 24 hour key. You can finish the link on another device. Then open the claim page and enter your claim code. The key still goes into the script on your game device.</p>' +
-    '<p>Your claim code:</p><div class="code" style="user-select:all">' + puid + '</div>' +
+    '<h1>Get your <em>key</em></h1><p>Step 1: join the Discord. Step 2: finish the link. When it is done, your key appears on the claim page. Copy it into the script.</p>' +
     '<div class="row"><a class="btn ghost" href="' + DISCORD + '" target="_blank">1. Join Discord</a>' +
     '<a class="btn" href="' + LOOT + '&puid=' + puid + '">2. Continue to get key</a></div>';
   return page('Get Key', inner);
@@ -104,20 +103,17 @@ async function getKey(request, url, env) {
   });
 }
 
-// GET /claim  (cookie, or ?code= / the code form)
+// GET /claim  (uses the browser cookie from /getkey)
 async function claim(request, url, env) {
-  const typed = (url.searchParams.get('code') || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-  const puid = typed || getCookiePuid(request);
-  const form =
-    '<form method="GET" action="/claim"><input name="code" placeholder="Claim code" autocomplete="off" style="width:100%;padding:12px;margin:12px 0;border-radius:8px;border:1px solid #444;background:#111;color:#fff;font-family:JetBrains Mono,monospace"><button class="btn" type="submit">Show my key</button></form>';
+  const puid = getCookiePuid(request);
   if (!puid) {
-    return page('Claim Key', '<h1>Enter your claim <em>code</em></h1><p>The code is shown on the Get Key page. Finish the link first, then enter it here.</p>' + form);
+    return page('Claim Key', '<h1>No session <em>found</em></h1><p>Open this page in the same browser you pressed Get Key from.</p>');
   }
   const rows = await sbRows(env, 'zentkey_sessions?puid=eq.' + puid + '&select=*&limit=1');
   const s = rows[0];
-  if (!s) return page('Claim Key', '<h1>Code not <em>found</em></h1><p>Check the claim code and try again.</p>' + form);
+  if (!s) return page('Claim Key', '<h1>No session <em>found</em></h1><p>Press Get Key in the game again to start a new one.</p>');
   if (s.status === 'done' && s.key) {
-    return page('Claim Key', '<h1>Your <em>key</em></h1><p>Valid for 24 hours. Copy it and paste it into the script on your game device.</p><div class="code" style="user-select:all">' + s.key + '</div>');
+    return page('Claim Key', '<h1>Your <em>key</em></h1><p>Valid for 24 hours. Copy it and paste it into the script.</p><div class="code" style="user-select:all">' + s.key + '</div>');
   }
   return page('Claim Key', '<h1>Not finished <em>yet</em></h1><p>Complete the link first, then refresh this page.</p>');
 }
@@ -145,6 +141,7 @@ async function postback(secret, url, env) {
 }
 
 // GET /check?key=&hwid=&place_id=  (called by the loader, not a browser page)
+// Valid key + unsupported game still returns ok:true with supported:false and no script.
 async function check(url, env) {
   const key = url.searchParams.get('key') || '';
   const hwid = url.searchParams.get('hwid') || '';
@@ -155,9 +152,6 @@ async function check(url, env) {
   if (!k) return json({ ok: false, reason: 'Key not found' });
   if (k.hwid && k.hwid !== hwid) return json({ ok: false, reason: 'Key is bound to another device' });
   if (k.expires_at && new Date(k.expires_at) < new Date()) return json({ ok: false, reason: 'Key expired' });
-  const games = await sbRows(env, 'zentkey_games?place_id=eq.' + encodeURIComponent(place) + '&select=*&limit=1');
-  const g = games[0];
-  if (!g || g.enabled === false || !g.script_url) return json({ ok: false, reason: 'This game is not supported' });
   if (!k.hwid && hwid) {
     await sb(env, 'zentkey_keys?key=eq.' + encodeURIComponent(key), {
       method: 'PATCH',
@@ -165,10 +159,16 @@ async function check(url, env) {
       body: JSON.stringify({ hwid: hwid }),
     });
   }
+  const base = { ok: true, tier: k.tier || 'free', expires_at: k.expires_at || null };
+  const games = await sbRows(env, 'zentkey_games?place_id=eq.' + encodeURIComponent(place) + '&select=*&limit=1');
+  const g = games[0];
+  if (!g || g.enabled === false || !g.script_url) {
+    return json(Object.assign(base, { supported: false, game: null, script: null }));
+  }
   const sr = await fetch(g.script_url);
-  if (!sr.ok) return json({ ok: false, reason: 'Could not load the game script' });
+  if (!sr.ok) return json(Object.assign(base, { supported: false, game: g.game_name || null, script: null }));
   const script = await sr.text();
-  return json({ ok: true, tier: k.tier || 'free', expires_at: k.expires_at || null, game: g.game_name || null, script: script });
+  return json(Object.assign(base, { supported: true, game: g.game_name || null, script: script }));
 }
 
 export default {
