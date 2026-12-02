@@ -1,12 +1,12 @@
 // Zentynal Hub key system backend (Cloudflare Worker + Supabase).
-// Secrets (set in Cloudflare > Worker > Settings > Variables and Secrets):
-//   SUPABASE_SERVICE_KEY  - Supabase secret/service_role key
-//   POSTBACK_SECRET       - random string used in the LootLabs postback URL
+// Secrets (Cloudflare > Worker > Settings > Variables and Secrets > Runtime):
+//   SUPABASE_SERVICE_KEY, POSTBACK_SECRET
 // Var in wrangler.jsonc: SUPABASE_URL
 
 const DISCORD = 'https://discord.gg/8nsm67njG';
 const LOOT = 'https://loot-link.com/s?RZhdNgsF';
 const KEY_HOURS = 24;
+const COOKIE_ATTRS = '; Max-Age=86400; Path=/; Secure; HttpOnly; SameSite=Lax';
 
 function rand(len, chars) {
   const a = new Uint8Array(len);
@@ -58,13 +58,33 @@ function json(obj, status) {
   });
 }
 
-// GET /getkey?hwid=...
-async function getKey(url, env) {
+function getCookiePuid(request) {
+  const m = (request.headers.get('Cookie') || '').match(/(?:^|;\s*)puid=([a-z0-9]+)/);
+  return m ? m[1] : '';
+}
+
+function keyPage(puid) {
+  const inner =
+    '<h1>Get your <em>key</em></h1><p>Step 1: join the Discord. Step 2: finish the link to get your 24 hour key. You can finish the link on another device. Then open the claim page and enter your claim code. The key still goes into the script on your game device.</p>' +
+    '<p>Your claim code:</p><div class="code" style="user-select:all">' + puid + '</div>' +
+    '<div class="row"><a class="btn ghost" href="' + DISCORD + '" target="_blank">1. Join Discord</a>' +
+    '<a class="btn" href="' + LOOT + '&puid=' + puid + '">2. Continue to get key</a></div>';
+  return page('Get Key', inner);
+}
+
+// GET /getkey?hwid=...  -> creates session, sets cookie, redirects to clean /getkey
+// GET /getkey           -> shows the page for the session in the cookie
+async function getKey(request, url, env) {
   const hwid = (url.searchParams.get('hwid') || '').slice(0, 200);
   if (!hwid) {
+    const puid = getCookiePuid(request);
+    if (puid) {
+      const rows = await sbRows(env, 'zentkey_sessions?puid=eq.' + puid + '&select=puid&limit=1');
+      if (rows[0]) return keyPage(puid);
+    }
     return page(
       'Get Key',
-      '<h1>Open this from the <em>game</em></h1><p>Run the loader, then press <strong>Get Key</strong> in the key screen. This link needs your device ID, which the key screen adds for you.</p><a class="btn" href="/">Back to home</a>'
+      '<h1>Open this from the <em>game</em></h1><p>Run the loader, then press <strong>Get Key</strong> in the key screen.</p><a class="btn" href="/">Back to home</a>'
     );
   }
   const puid = rand(24, 'abcdefghijklmnopqrstuvwxyz0123456789');
@@ -74,22 +94,20 @@ async function getKey(url, env) {
     body: JSON.stringify({ puid: puid, hwid: hwid }),
   });
   if (!r.ok) return page('Error', '<h1>Something <em>broke</em></h1><p>Could not start your session. Try again in a minute.</p>', 500);
-  const inner =
-    '<h1>Get your <em>key</em></h1><p>Step 1: join the Discord. Step 2: finish the link to get your 24 hour key. You can finish the link on another device. Then open the claim page and enter your claim code. The key still goes into the script on your game device.</p>' +
-    '<p>Your claim code:</p><div class="code" style="user-select:all">' + puid + '</div>' +
-    '<div class="row"><a class="btn ghost" href="' + DISCORD + '" target="_blank">1. Join Discord</a>' +
-    '<a class="btn" href="' + LOOT + '&puid=' + puid + '">2. Continue to get key</a></div>';
-  return page('Get Key', inner, 200, {
-    'Set-Cookie': 'puid=' + puid + '; Max-Age=86400; Path=/; Secure; HttpOnly; SameSite=Lax',
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: '/getkey',
+      'Cache-Control': 'no-store',
+      'Set-Cookie': 'puid=' + puid + COOKIE_ATTRS,
+    },
   });
 }
 
-// GET /claim  (cookie, ?code=, or the code form)
+// GET /claim  (cookie, or ?code= / the code form)
 async function claim(request, url, env) {
-  const cookie = request.headers.get('Cookie') || '';
-  const m = cookie.match(/(?:^|;\s*)puid=([a-z0-9]+)/);
   const typed = (url.searchParams.get('code') || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-  const puid = typed || (m && m[1]) || '';
+  const puid = typed || getCookiePuid(request);
   const form =
     '<form method="GET" action="/claim"><input name="code" placeholder="Claim code" autocomplete="off" style="width:100%;padding:12px;margin:12px 0;border-radius:8px;border:1px solid #444;background:#111;color:#fff;font-family:JetBrains Mono,monospace"><button class="btn" type="submit">Show my key</button></form>';
   if (!puid) {
@@ -111,7 +129,6 @@ async function postback(secret, url, env) {
   if (!puid) return new Response('ignored', { status: 200 });
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const key = 'ZENT-' + rand(5, chars) + '-' + rand(5, chars) + '-' + rand(5, chars);
-  // Only the first postback for a pending session wins.
   const updated = await sbRows(env, 'zentkey_sessions?puid=eq.' + puid + '&status=eq.pending', {
     method: 'PATCH',
     headers: { Prefer: 'return=representation' },
@@ -127,7 +144,7 @@ async function postback(secret, url, env) {
   return new Response('ok', { status: 200 });
 }
 
-// GET /check?key=&hwid=&place_id=
+// GET /check?key=&hwid=&place_id=  (called by the loader, not a browser page)
 async function check(url, env) {
   const key = url.searchParams.get('key') || '';
   const hwid = url.searchParams.get('hwid') || '';
@@ -160,7 +177,7 @@ export default {
     const p = url.pathname.replace(/\/+$/, '') || '/';
     try {
       if (request.method === 'GET') {
-        if (p === '/getkey') return await getKey(url, env);
+        if (p === '/getkey') return await getKey(request, url, env);
         if (p === '/claim') return await claim(request, url, env);
         if (p === '/check') return await check(url, env);
         if (p.indexOf('/postback/') === 0) return await postback(p.slice('/postback/'.length), url, env);
