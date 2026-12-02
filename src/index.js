@@ -75,7 +75,8 @@ async function getKey(url, env) {
   });
   if (!r.ok) return page('Error', '<h1>Something <em>broke</em></h1><p>Could not start your session. Try again in a minute.</p>', 500);
   const inner =
-    '<h1>Get your <em>key</em></h1><p>Step 1: join the Discord. Step 2: finish the link to get your 24 hour key. Stay in this browser.</p>' +
+    '<h1>Get your <em>key</em></h1><p>Step 1: join the Discord. Step 2: finish the link to get your 24 hour key. You can finish the link on another device. Then open the claim page and enter your claim code. The key still goes into the script on your game device.</p>' +
+    '<p>Your claim code:</p><div class="code" style="user-select:all">' + puid + '</div>' +
     '<div class="row"><a class="btn ghost" href="' + DISCORD + '" target="_blank">1. Join Discord</a>' +
     '<a class="btn" href="' + LOOT + '&puid=' + puid + '">2. Continue to get key</a></div>';
   return page('Get Key', inner, 200, {
@@ -83,17 +84,22 @@ async function getKey(url, env) {
   });
 }
 
-// GET /claim
-async function claim(request, env) {
+// GET /claim  (cookie, ?code=, or the code form)
+async function claim(request, url, env) {
   const cookie = request.headers.get('Cookie') || '';
   const m = cookie.match(/(?:^|;\s*)puid=([a-z0-9]+)/);
-  const none = '<h1>No session <em>found</em></h1><p>Open Get Key from the script in this same browser, then finish the link.</p>';
-  if (!m) return page('Claim Key', none);
-  const rows = await sbRows(env, 'zentkey_sessions?puid=eq.' + m[1] + '&select=*&limit=1');
+  const typed = (url.searchParams.get('code') || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+  const puid = typed || (m && m[1]) || '';
+  const form =
+    '<form method="GET" action="/claim"><input name="code" placeholder="Claim code" autocomplete="off" style="width:100%;padding:12px;margin:12px 0;border-radius:8px;border:1px solid #444;background:#111;color:#fff;font-family:JetBrains Mono,monospace"><button class="btn" type="submit">Show my key</button></form>';
+  if (!puid) {
+    return page('Claim Key', '<h1>Enter your claim <em>code</em></h1><p>The code is shown on the Get Key page. Finish the link first, then enter it here.</p>' + form);
+  }
+  const rows = await sbRows(env, 'zentkey_sessions?puid=eq.' + puid + '&select=*&limit=1');
   const s = rows[0];
-  if (!s) return page('Claim Key', none);
+  if (!s) return page('Claim Key', '<h1>Code not <em>found</em></h1><p>Check the claim code and try again.</p>' + form);
   if (s.status === 'done' && s.key) {
-    return page('Claim Key', '<h1>Your <em>key</em></h1><p>Valid for 24 hours on this device. Copy it and paste it into the script.</p><div class="code" style="user-select:all">' + s.key + '</div>');
+    return page('Claim Key', '<h1>Your <em>key</em></h1><p>Valid for 24 hours. Copy it and paste it into the script on your game device.</p><div class="code" style="user-select:all">' + s.key + '</div>');
   }
   return page('Claim Key', '<h1>Not finished <em>yet</em></h1><p>Complete the link first, then refresh this page.</p>');
 }
@@ -155,7 +161,7 @@ export default {
     try {
       if (request.method === 'GET') {
         if (p === '/getkey') return await getKey(url, env);
-        if (p === '/claim') return await claim(request, env);
+        if (p === '/claim') return await claim(request, url, env);
         if (p === '/check') return await check(url, env);
         if (p.indexOf('/postback/') === 0) return await postback(p.slice('/postback/'.length), url, env);
       }
