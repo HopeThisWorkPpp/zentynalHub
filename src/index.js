@@ -2,11 +2,18 @@
 // Secrets (Cloudflare > Worker > Settings > Variables and Secrets > Runtime):
 //   SUPABASE_SERVICE_KEY, POSTBACK_SECRET
 // Var in wrangler.jsonc: SUPABASE_URL
+//
+// Get Key flow (device id never appears in a link):
+//   1. Loader:  POST /start {hwid}      -> {ok, ticket}
+//   2. Browser: GET  /getkey?t=<ticket> -> sets cookie, redirects to clean /getkey
+//   3. LootLabs postback creates the key, /claim shows it.
+//   4. Loader:  POST /check {key, hwid, place_id}
 
 const DISCORD = 'https://discord.gg/8nsm67njG';
 const LOOT = 'https://loot-link.com/s?RZhdNgsF';
 const KEY_HOURS = 24;
 const COOKIE_ATTRS = '; Max-Age=86400; Path=/; Secure; HttpOnly; SameSite=Lax';
+const PUID_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789';
 
 function rand(len, chars) {
   const a = new Uint8Array(len);
@@ -41,6 +48,7 @@ function page(title, inner, status, headers) {
     '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
     '<title>' + title + ' \u2014 Zentynal Hub</title><meta name="robots" content="noindex">' +
+    '<meta name="referrer" content="no-referrer">' +
     '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">' +
     '<link rel="stylesheet" href="/style.css"></head><body>' +
     '<nav class="nav"><a href="/" class="logo">Zentynal <span>Hub</span></a></nav>' +
@@ -58,9 +66,40 @@ function json(obj, status) {
   });
 }
 
+async function readJson(request) {
+  try {
+    const b = await request.json();
+    return b && typeof b === 'object' ? b : {};
+  } catch (e) {
+    return {};
+  }
+}
+
 function getCookiePuid(request) {
   const m = (request.headers.get('Cookie') || '').match(/(?:^|;\s*)puid=([a-z0-9]+)/);
   return m ? m[1] : '';
+}
+
+function sessionCookieRedirect(puid) {
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: '/getkey',
+      'Cache-Control': 'no-store',
+      'Referrer-Policy': 'no-referrer',
+      'Set-Cookie': 'puid=' + puid + COOKIE_ATTRS,
+    },
+  });
+}
+
+async function createSession(env, hwid) {
+  const puid = rand(24, PUID_CHARS);
+  const r = await sb(env, 'zentkey_sessions', {
+    method: 'POST',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({ puid: puid, hwid: hwid }),
+  });
+  return r.ok ? puid : null;
 }
 
 function keyPage(puid) {
@@ -71,36 +110,50 @@ function keyPage(puid) {
   return page('Get Key', inner);
 }
 
-// GET /getkey?hwid=...  -> creates session, sets cookie, redirects to clean /getkey
-// GET /getkey           -> shows the page for the session in the cookie
+function openFromGamePage() {
+  return page(
+    'Get Key',
+    '<h1>Open this from the <em>game</em></h1><p>Run the loader, then press <strong>Get Key</strong> in the key screen.</p><a class="btn" href="/">Back to home</a>'
+  );
+}
+
+// POST /start {hwid} -> {ok, ticket}. Called by the loader, so the device id
+// travels in a request body and never in a link the user copies.
+async function start(request, env) {
+  const body = await readJson(request);
+  const hwid = String(body.hwid || '').slice(0, 200);
+  if (!hwid) return json({ ok: false, reason: 'missing_hwid' }, 400);
+  const puid = await createSession(env, hwid);
+  if (!puid) return json({ ok: false, reason: 'server_error' }, 500);
+  return json({ ok: true, ticket: puid });
+}
+
+// GET /getkey?t=<ticket>  -> sets cookie, redirects to clean /getkey
+// GET /getkey             -> shows the page for the session in the cookie
+// GET /getkey?hwid=...    -> legacy (old loaders only); remove once nobody uses it
 async function getKey(request, url, env) {
-  const hwid = (url.searchParams.get('hwid') || '').slice(0, 200);
-  if (!hwid) {
-    const puid = getCookiePuid(request);
-    if (puid) {
-      const rows = await sbRows(env, 'zentkey_sessions?puid=eq.' + puid + '&select=puid&limit=1');
-      if (rows[0]) return keyPage(puid);
+  const ticket = (url.searchParams.get('t') || '').replace(/[^a-z0-9]/g, '').slice(0, 24);
+  if (ticket) {
+    const rows = await sbRows(env, 'zentkey_sessions?puid=eq.' + ticket + '&select=puid&limit=1');
+    if (!rows[0]) {
+      return page('Get Key', '<h1>Link <em>expired</em></h1><p>Press <strong>Get Key</strong> in the game again for a new link.</p>');
     }
-    return page(
-      'Get Key',
-      '<h1>Open this from the <em>game</em></h1><p>Run the loader, then press <strong>Get Key</strong> in the key screen.</p><a class="btn" href="/">Back to home</a>'
-    );
+    return sessionCookieRedirect(ticket);
   }
-  const puid = rand(24, 'abcdefghijklmnopqrstuvwxyz0123456789');
-  const r = await sb(env, 'zentkey_sessions', {
-    method: 'POST',
-    headers: { Prefer: 'return=minimal' },
-    body: JSON.stringify({ puid: puid, hwid: hwid }),
-  });
-  if (!r.ok) return page('Error', '<h1>Something <em>broke</em></h1><p>Could not start your session. Try again in a minute.</p>', 500);
-  return new Response(null, {
-    status: 302,
-    headers: {
-      Location: '/getkey',
-      'Cache-Control': 'no-store',
-      'Set-Cookie': 'puid=' + puid + COOKIE_ATTRS,
-    },
-  });
+
+  const hwid = (url.searchParams.get('hwid') || '').slice(0, 200);
+  if (hwid) {
+    const puid = await createSession(env, hwid);
+    if (!puid) return page('Error', '<h1>Something <em>broke</em></h1><p>Could not start your session. Try again in a minute.</p>', 500);
+    return sessionCookieRedirect(puid);
+  }
+
+  const puid = getCookiePuid(request);
+  if (puid) {
+    const rows = await sbRows(env, 'zentkey_sessions?puid=eq.' + puid + '&select=puid&limit=1');
+    if (rows[0]) return keyPage(puid);
+  }
+  return openFromGamePage();
 }
 
 // GET /claim  (uses the browser cookie from /getkey)
@@ -140,12 +193,12 @@ async function postback(secret, url, env) {
   return new Response('ok', { status: 200 });
 }
 
-// GET /check?key=&hwid=&place_id=  (called by the loader, not a browser page)
+// POST /check {key, hwid, place_id}  (loader). GET /check?key=&hwid=&place_id= still works for old loaders.
 // Valid key + unsupported game still returns ok:true with supported:false and no script.
-async function check(url, env) {
-  const key = url.searchParams.get('key') || '';
-  const hwid = url.searchParams.get('hwid') || '';
-  const place = url.searchParams.get('place_id') || '';
+async function check(params, env) {
+  const key = String(params.key || '');
+  const hwid = String(params.hwid || '');
+  const place = String(params.place_id || '');
   if (!key) return json({ ok: false, reason: 'Key not found' });
   const keys = await sbRows(env, 'zentkey_keys?key=eq.' + encodeURIComponent(key) + '&select=*&limit=1');
   const k = keys[0];
@@ -176,14 +229,23 @@ export default {
     const url = new URL(request.url);
     const p = url.pathname.replace(/\/+$/, '') || '/';
     try {
+      if (request.method === 'POST') {
+        if (p === '/start') return await start(request, env);
+        if (p === '/check') return await check(await readJson(request), env);
+      }
       if (request.method === 'GET') {
         if (p === '/getkey') return await getKey(request, url, env);
         if (p === '/claim') return await claim(request, url, env);
-        if (p === '/check') return await check(url, env);
+        if (p === '/check') {
+          return await check(
+            { key: url.searchParams.get('key'), hwid: url.searchParams.get('hwid'), place_id: url.searchParams.get('place_id') },
+            env
+          );
+        }
         if (p.indexOf('/postback/') === 0) return await postback(p.slice('/postback/'.length), url, env);
       }
     } catch (e) {
-      if (p === '/check') return json({ ok: false, reason: 'Server error' }, 500);
+      if (p === '/check' || p === '/start') return json({ ok: false, reason: 'Server error' }, 500);
       return page('Error', '<h1>Something <em>broke</em></h1><p>Try again in a minute.</p>', 500);
     }
     return env.ASSETS.fetch(request);
