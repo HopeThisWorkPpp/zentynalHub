@@ -8,6 +8,7 @@
 //   2. Browser: GET  /getkey?t=<ticket> -> sets cookie, redirects to clean /getkey
 //   3. LootLabs postback creates the key, /claim shows it.
 //   4. Loader:  POST /check {key, hwid, place_id}
+//   Website: GET /go -> new session (no device yet) -> LootLabs. The key binds to the first device that uses it.
 
 const DISCORD = 'https://discord.gg/8nsm67njG';
 const LOOT = 'https://loot-link.com/s?RZhdNgsF';
@@ -115,6 +116,22 @@ function openFromGamePage() {
     'Get Key',
     '<h1>Open this from the <em>game</em></h1><p>Run the loader, then press <strong>Get Key</strong> in the key screen.</p><a class="btn" href="/">Back to home</a>'
   );
+}
+
+// GET /go -> used by the website Get Key buttons. Starts a session with no device
+// (the key binds to the first device that uses it) and sends the user to LootLabs.
+async function go(env) {
+  const puid = await createSession(env, null);
+  if (!puid) return page('Error', '<h1>Something <em>broke</em></h1><p>Could not start your session. Try again in a minute.</p>', 500);
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: LOOT + '&puid=' + puid,
+      'Cache-Control': 'no-store',
+      'Referrer-Policy': 'no-referrer',
+      'Set-Cookie': 'puid=' + puid + COOKIE_ATTRS,
+    },
+  });
 }
 
 // POST /start {hwid} -> {ok, ticket}. Called by the loader, so the device id
@@ -234,6 +251,7 @@ export default {
         if (p === '/check') return await check(await readJson(request), env);
       }
       if (request.method === 'GET') {
+        if (p === '/go') return await go(env);
         if (p === '/getkey') return await getKey(request, url, env);
         if (p === '/claim') return await claim(request, url, env);
         if (p === '/check') {
