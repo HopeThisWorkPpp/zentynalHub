@@ -1,6 +1,7 @@
 // Zentynal Hub key system backend (Cloudflare Worker + Supabase).
 // Secrets (Cloudflare > Worker > Settings > Variables and Secrets > Runtime):
 //   SUPABASE_SERVICE_KEY, POSTBACK_SECRET
+//   GITHUB_TOKEN (optional) - only needed if the Beyond-nen repo is made private
 // Var in wrangler.jsonc: SUPABASE_URL
 //
 // Get Key flow (device id never appears in a link):
@@ -9,12 +10,17 @@
 //   3. LootLabs postback creates the key, /claim shows it.
 //   4. Loader:  POST /check {key, hwid, place_id}
 //   Website: GET /go -> new session (no device yet) -> LootLabs. The key binds to the first device that uses it.
+//
+// Lua files: GET /loader.lua and GET /r/<path> are served from this site. The Worker
+// fetches them from the Beyond-nen repo, so players never see a GitHub URL.
+//   loadstring(game:HttpGet("https://key.robloxscriptvault.org/loader.lua"))()
 
 const DISCORD = 'https://discord.gg/8nsm67njG';
 const LOOT = 'https://loot-link.com/s?RZhdNgsF';
 const KEY_HOURS = 24;
 const COOKIE_ATTRS = '; Max-Age=86400; Path=/; Secure; HttpOnly; SameSite=Lax';
 const PUID_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789';
+const LUA_SOURCE = 'https://raw.githubusercontent.com/HopeThisWorkPpp/Beyond-nen/main/';
 
 function rand(len, chars) {
   const a = new Uint8Array(len);
@@ -241,6 +247,26 @@ async function check(params, env) {
   return json(Object.assign(base, { supported: true, game: g.game_name || null, script: script }));
 }
 
+// GET /loader.lua and GET /r/<path> -> Lua/JSON files from the Beyond-nen repo, served from this site.
+// Only .lua and .json paths are allowed, and no ".." segments.
+async function luaFile(path, env) {
+  if (!/^[A-Za-z0-9_-][A-Za-z0-9_\-\/.]*\.(lua|json)$/.test(path) || path.indexOf('..') !== -1) {
+    return new Response('not found', { status: 404 });
+  }
+  const headers = {};
+  if (env.GITHUB_TOKEN) headers.Authorization = 'token ' + env.GITHUB_TOKEN;
+  const r = await fetch(LUA_SOURCE + path, { headers: headers, cf: { cacheTtl: 60, cacheEverything: true } });
+  if (!r.ok) return new Response('not found', { status: 404 });
+  return new Response(r.body, {
+    status: 200,
+    headers: {
+      'Content-Type': path.endsWith('.json') ? 'application/json; charset=utf-8' : 'text/plain; charset=utf-8',
+      'Cache-Control': 'public, max-age=60',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -251,6 +277,8 @@ export default {
         if (p === '/check') return await check(await readJson(request), env);
       }
       if (request.method === 'GET') {
+        if (p === '/loader.lua') return await luaFile('loader.lua', env);
+        if (p.indexOf('/r/') === 0) return await luaFile(p.slice(3), env);
         if (p === '/go') return await go(env);
         if (p === '/getkey') return await getKey(request, url, env);
         if (p === '/claim') return await claim(request, url, env);
