@@ -12,7 +12,7 @@
 
 const DISCORD = 'https://discord.gg/8nsm67njG';
 const LOOT = 'https://loot-link.com/s?RZhdNgsF';
-const KEY_HOURS = 24;
+const KEY_HOURS = 12;
 const COOKIE_ATTRS = '; Max-Age=86400; Path=/; Secure; HttpOnly; SameSite=Lax';
 const PUID_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789';
 
@@ -183,7 +183,7 @@ async function claim(request, url, env) {
   const s = rows[0];
   if (!s) return page('Claim Key', '<h1>No session <em>found</em></h1><p>Press Get Key in the game again to start a new one.</p>');
   if (s.status === 'done' && s.key) {
-    return page('Claim Key', '<h1>Your <em>key</em></h1><p>Valid for 24 hours. Copy it and paste it into the script.</p><div class="code" style="user-select:all">' + s.key + '</div>');
+    return page('Claim Key', '<h1>Your <em>key</em></h1><p>Valid for 12 hours. Copy it and paste it into the script.</p><div class="code" style="user-select:all">' + s.key + '</div>');
   }
   return page('Claim Key', '<h1>Not finished <em>yet</em></h1><p>Complete the link first, then refresh this page.</p>');
 }
