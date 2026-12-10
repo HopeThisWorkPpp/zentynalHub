@@ -8,6 +8,7 @@
 //   2. Browser: GET  /getkey?t=<ticket> -> sets cookie, redirects to clean /getkey
 //   3. LootLabs postback creates the key, /claim shows it.
 //   4. Loader:  POST /check {key, hwid, place_id}
+//   Website: GET /thumb/<placeId> -> game icon (Roblox thumbnails API, cached).
 //   Website: GET /go -> new session (no device yet) -> LootLabs. The key binds to the first device that uses it.
 
 const DISCORD = 'https://discord.gg/8nsm67njG';
@@ -241,8 +242,29 @@ async function check(params, env) {
   return json(Object.assign(base, { supported: true, game: g.game_name || null, script: script }));
 }
 
+// GET /thumb/<placeId> -> the game's Roblox icon, cached for a day at the edge.
+async function thumb(placeId, ctx) {
+  if (!/^[0-9]{1,20}$/.test(placeId)) return new Response('bad id', { status: 400 });
+  const cache = caches.default;
+  const cacheKey = new Request('https://zentynal-thumb.cache/' + placeId);
+  const hit = await cache.match(cacheKey);
+  if (hit) return hit;
+  const api = 'https://thumbnails.roblox.com/v1/places/gameicons?placeIds=' + placeId + '&returnPolicy=PlaceHolder&size=256x256&format=Png&isCircular=false';
+  const r = await fetch(api);
+  const j = r.ok ? await r.json() : null;
+  const src = j && j.data && j.data[0] && j.data[0].imageUrl;
+  if (!src) return new Response('not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  const img = await fetch(src);
+  if (!img.ok) return new Response('not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  const res = new Response(img.body, {
+    headers: { 'Content-Type': img.headers.get('Content-Type') || 'image/png', 'Cache-Control': 'public, max-age=86400' },
+  });
+  ctx.waitUntil(cache.put(cacheKey, res.clone()));
+  return res;
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const p = url.pathname.replace(/\/+$/, '') || '/';
     try {
@@ -260,6 +282,7 @@ export default {
             env
           );
         }
+        if (p.indexOf('/thumb/') === 0) return await thumb(p.slice('/thumb/'.length), ctx);
         if (p.indexOf('/postback/') === 0) return await postback(p.slice('/postback/'.length), url, env);
       }
     } catch (e) {
