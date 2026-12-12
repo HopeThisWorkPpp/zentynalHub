@@ -1,0 +1,44 @@
+/* Zentynal Hub — cinematic extras: sound button + in-game preview */
+@keyframes zblink{50%{opacity:0}}
+.trailer .snd{position:absolute;top:12%;right:3%;z-index:7;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(8,8,9,.6);backdrop-filter:blur(6px);color:var(--muted);font:700 11px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:.2s}
+.trailer .snd:hover{color:var(--ink);border-color:var(--accent)}
+.trailer .big.tick em{display:inline-block;min-width:1ch}
+
+.gp{position:relative;aspect-ratio:16/9;margin-top:28px;border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6);background:linear-gradient(180deg,#0d1726 0%,#1a2b40 48%,#27382b 49%,#141d17 100%)}
+.gp::before{content:"";position:absolute;width:30%;aspect-ratio:1;border-radius:50%;right:12%;top:12%;background:radial-gradient(circle,rgba(255,236,200,.35),transparent 65%);animation:gpsun 8s ease-in-out infinite alternate}
+@keyframes gpsun{to{transform:translate(-6%,4%) scale(1.15)}}
+.gp::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.5));pointer-events:none}
+.gp-exec{position:absolute;top:4%;left:50%;transform:translateX(-50%);width:86%;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;background:rgba(8,8,9,.88);border:1px solid var(--line);font:clamp(8px,1.05vw,13px) 'JetBrains Mono',monospace;z-index:3}
+.gp-code{flex:1;min-width:0;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gp-code::after{content:"▌";color:var(--accent);animation:zblink 1s steps(1) infinite}
+.gp-run{flex:none;padding:5px 14px;border-radius:8px;background:var(--accent);color:#111;font:700 clamp(8px,1vw,12px) Inter,sans-serif;transition:.2s}
+.gp-run.hit{transform:scale(.9);background:var(--green)}
+.gp-key{position:absolute;left:50%;top:52%;transform:translate(-50%,-46%) scale(.96);width:min(56%,420px);padding:clamp(12px,2.2vw,26px);border-radius:16px;background:rgba(12,12,15,.95);border:1px solid var(--line);opacity:0;pointer-events:none;transition:.5s cubic-bezier(.2,.7,.2,1);z-index:4;text-align:center}
+.gp-key.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.gp-key b{display:block;font:800 clamp(12px,2vw,20px) 'Bricolage Grotesque',Inter,sans-serif;margin-bottom:10px}
+.gp-input{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font:clamp(9px,1.2vw,14px) 'JetBrains Mono',monospace;min-height:2.4em;color:var(--ink);letter-spacing:.06em}
+.gp-status{margin-top:10px;font:600 clamp(9px,1.1vw,13px) Inter,sans-serif;color:var(--muted);min-height:1.5em}
+.gp-status.ok{color:var(--green)}
+.gp-menu{position:absolute;left:5%;top:22%;width:min(40%,330px);border-radius:16px;background:rgba(12,12,15,.95);border:1px solid var(--line);opacity:0;transform:translateX(-24px);transition:.6s cubic-bezier(.2,.7,.2,1);z-index:4;overflow:hidden}
+.gp-menu.on{opacity:1;transform:none}
+.gp-mh{display:flex;justify-content:space-between;align-items:center;padding:clamp(8px,1.2vw,14px) clamp(10px,1.4vw,16px);border-bottom:1px solid var(--line);font:800 clamp(10px,1.4vw,15px) 'Bricolage Grotesque',Inter,sans-serif}
+.gp-mh span{font:600 clamp(8px,.9vw,11px) Inter,sans-serif;color:var(--accent)}
+.gp-row{display:flex;justify-content:space-between;align-items:center;padding:clamp(6px,.9vw,11px) clamp(10px,1.4vw,16px);font:600 clamp(9px,1.1vw,13px) Inter,sans-serif;color:var(--muted);transition:color .3s}
+.gp-tg{width:2.6em;height:1.4em;border-radius:999px;background:var(--line);position:relative;transition:.3s}
+.gp-tg::after{content:"";position:absolute;top:.15em;left:.15em;width:1.1em;height:1.1em;border-radius:50%;background:var(--ink);transition:.3s}
+.gp-row.on{color:var(--ink)}
+.gp-row.on .gp-tg{background:var(--green)}
+.gp-row.on .gp-tg::after{left:1.35em}
+.gp-log{position:absolute;right:4%;bottom:7%;width:min(46%,380px);font:clamp(8px,1vw,12px)/1.6 'JetBrains Mono',monospace;color:var(--green);z-index:4;text-align:left;text-shadow:0 1px 6px #000}
+.gp-log div{animation:zrise .5s both}
+.gp-esp{position:absolute;border:1.5px solid var(--green);border-radius:4px;opacity:0;transition:opacity .5s;z-index:2;box-shadow:0 0 14px rgba(115,239,164,.35)}
+.gp-esp i{position:absolute;top:-1.7em;left:-1px;font:600 clamp(7px,.9vw,11px) 'JetBrains Mono',monospace;color:var(--green);font-style:normal;white-space:nowrap}
+.gp-esp.e1{left:62%;top:46%;width:7%;height:26%}
+.gp-esp.e2{left:80%;top:52%;width:5%;height:20%}
+.gp.esp .gp-esp{opacity:1}
+.gp-play{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);z-index:7;display:flex;gap:10px;align-items:center;padding:12px 24px;border-radius:999px;border:1px solid var(--accent);background:rgba(8,8,9,.7);backdrop-filter:blur(8px);color:var(--ink);font:700 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:.25s}
+.gp-play:hover{background:var(--accent);color:#111}
+.gp.playing .gp-play{opacity:0;pointer-events:none}
+.gp-note{margin-top:14px;font-size:13px}
+@media(max-width:860px){.gp-menu{top:26%;width:46%}.gp-log{display:none}}
+@media(prefers-reduced-motion:reduce){.gp::before{animation:none}.gp-code::after{animation:none}}
