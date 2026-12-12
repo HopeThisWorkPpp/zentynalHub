@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/cinematic.css">
 <link rel="stylesheet" href="/cinematic-plus.css">
+<link rel="stylesheet" href="/zentynal-ui.css">
 </head><body>
 <nav class="nav"><a href="/" class="logo">Zentynal <span>Hub</span></a><div class="links"><a href="/" class="on">Home</a><a href="/games" class="">Games</a><a href="/go">Get Key</a><a href="https://discord.gg/8nsm67njG" target="_blank">Discord</a></div></nav>
 <div class="wrap">
@@ -52,22 +53,42 @@
 <div class="section" id="preview">
   <div class="tag-line">In-game preview</div>
   <h2>Execute. <em>Play.</em></h2>
-  <div class="gp" id="zc-preview">
-    <div class="gp-esp e1"><i>Enemy · 24m</i></div><div class="gp-esp e2"><i>Enemy · 41m</i></div>
-    <div class="gp-exec"><span class="gp-code"></span><span class="gp-run">Execute</span></div>
-    <div class="gp-key"><b>Enter your key</b><div class="gp-input"></div><div class="gp-status"></div></div>
-    <div class="gp-menu">
-      <div class="gp-mh">Zentynal<span>Beyond Nen</span></div>
-      <div class="gp-row" data-n="Auto Farm"><span>Auto Farm</span><i class="gp-tg"></i></div>
-      <div class="gp-row" data-n="Auto Exam"><span>Auto Exam</span><i class="gp-tg"></i></div>
-      <div class="gp-row" data-n="Auto Quests"><span>Auto Quests</span><i class="gp-tg"></i></div>
-      <div class="gp-row" data-n="Gathering"><span>Gathering</span><i class="gp-tg"></i></div>
-      <div class="gp-row" data-n="ESP" data-esp="1"><span>ESP</span><i class="gp-tg"></i></div>
+  <div class="zu" id="zu">
+    <div class="zu-sky"></div>
+    <div class="zu-esp e1"><i>Enemy · 24m</i></div><div class="zu-esp e2"><i>Enemy · 41m</i></div>
+    <div class="zu-cap"></div>
+    <div class="zu-exec"><div class="zu-eh"><i></i><i></i><i></i><span>Executor</span></div><div class="zu-ec"></div><div class="zu-eb"><b class="run">Execute</b><b>Clear</b><b>Attach</b></div></div>
+    <div class="zu-win">
+      <div class="zu-top"><div class="zu-logo">Z</div><b>Zentynal</b><small></small><span class="sp"></span><em>v3.4</em><div class="x"></div></div>
+      <div class="zu-body">
+        <div class="zu-side"><div class="zu-ind"></div>
+          <div class="zu-tab on" data-t="home">Home</div><div class="zu-tab" data-t="games">Games</div><div class="zu-tab" data-t="changelog">Changelog</div>
+          <div class="zu-tab" data-t="farm" data-g="1" style="display:none">Main</div><div class="zu-tab" data-t="esp" data-g="1" style="display:none">Visuals</div>
+        </div>
+        <div class="zu-main">
+          <div class="zu-page on" data-p="home"><h4>Your key</h4><div class="zu-card"><div class="zu-grid">
+            <div class="zu-tile"><s>Plan</s><b>Free</b></div><div class="zu-tile"><s>Key</s><b>ZENT-****-9f3a</b></div>
+            <div class="zu-tile"><s>Expires</s><b>11h 58m</b></div><div class="zu-tile"><s>Device</s><b>This device</b></div></div></div></div>
+          <div class="zu-page" data-p="games"><h4>Games</h4>
+            <div class="zu-game"><div class="th">BN</div><div class="t">Beyond Nen<small>Auto farm, exam, quests, gathering, ESP and more.</small></div><span class="zu-badge">Online</span><div class="zu-btn">Load</div></div>
+            <div class="zu-load"><i></i></div></div>
+          <div class="zu-page" data-p="changelog"><h4>Changelog</h4><div class="zu-card">Hub v3.3 · New Changelog tab, Your key card, saved themes</div></div>
+          <div class="zu-page" data-p="farm"><h4>Main</h4>
+            <div class="zu-row"><span>Auto Farm</span><i class="zu-tg"></i></div>
+            <div class="zu-row"><span>Farm speed</span><div class="zu-sl"><i></i></div><div class="zu-val">20</div></div>
+            <div class="zu-row"><span>Auto Quests</span><i class="zu-tg"></i></div>
+            <div class="zu-row"><span>Gathering</span><i class="zu-tg"></i></div></div>
+          <div class="zu-page" data-p="esp"><h4>Visuals</h4>
+            <div class="zu-row"><span>ESP</span><i class="zu-tg"></i></div>
+            <div class="zu-row"><span>Names and distance</span><i class="zu-tg"></i></div></div>
+        </div>
+      </div>
     </div>
-    <div class="gp-log"></div>
-    <button class="gp-play" type="button"><span>▶</span><span>Run preview</span></button>
+    <div class="zu-toast"></div>
+    <div class="zu-cur"><svg width="18" height="22" viewBox="0 0 18 22"><path d="M1 1l14 10-6 1.5 3.5 7-2.5 1.2-3.5-7L1 18z" fill="#fff" stroke="#111" stroke-width="1.2"/></svg></div>
+    <button class="zu-play" type="button"><span>▶</span><span>Run preview</span></button>
   </div>
-  <p class="notice gp-note">Illustrative preview. The real menu may look different.</p>
+  <p class="notice gp-note">Animated recreation of the Zentynal UI (same colors, layout and tabs). Game menu contents are illustrative.</p>
 </div>
 
 <div class="section" id="get-key">
@@ -100,4 +121,5 @@
 <footer class="footer">© 2026 Zentynal Hub. Not affiliated with Roblox Corporation.</footer>
 <script>function copyLoader(b){navigator.clipboard.writeText(document.getElementById('loader').textContent).then(function(){b.textContent='Copied!';setTimeout(function(){b.textContent='Copy loader →'},1500)})}</script>
 <script src="/cinematic.js" defer></script>
+<script src="/zentynal-ui.js" defer></script>
 </body></html>
