@@ -2,6 +2,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Fraunces:ital,wght@1,400&family=Inter:wght@400;600;700;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/cinematic.css">
 </head><body>
 <nav class="nav"><a href="/" class="logo">Zentynal <span>Hub</span></a><div class="links"><a href="/" class="on">Home</a><a href="/games" class="">Games</a><a href="/go">Get Key</a><a href="https://discord.gg/8nsm67njG" target="_blank">Discord</a></div></nav>
 <div class="wrap">
@@ -27,6 +28,18 @@
   <div class="stat"><b>12h</b><span>Free key length</span></div>
   <div class="stat"><b>∞</b><span>Premium keys never expire</span></div>
   <div class="stat"><b>24/7</b><span>Discord support</span></div>
+</div>
+
+<div class="section" id="trailer">
+  <div class="tag-line">Trailer</div>
+  <h2>See it <em>in motion.</em></h2>
+  <div class="trailer" id="zc-trailer">
+    <div class="bg"></div>
+    <div class="bar t"></div><div class="bar b"></div>
+    <div class="scene"><div class="big"></div><div class="small"></div><div class="code-line"></div></div>
+    <button class="play" type="button"><span>▶</span><span>Play trailer</span></button>
+    <div class="prog"></div>
+  </div>
 </div>
 
 <div class="section" id="get-key">
@@ -58,4 +71,5 @@
 </div>
 <footer class="footer">© 2026 Zentynal Hub. Not affiliated with Roblox Corporation.</footer>
 <script>function copyLoader(b){navigator.clipboard.writeText(document.getElementById('loader').textContent).then(function(){b.textContent='Copied!';setTimeout(function(){b.textContent='Copy loader →'},1500)})}</script>
+<script src="/cinematic.js" defer></script>
 </body></html>
