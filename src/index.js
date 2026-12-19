@@ -9,14 +9,16 @@
 //   3. LootLabs postback creates the key, /claim shows it.
 //   4. Loader:  POST /check {key, hwid, place_id}
 //   Website: GET /thumb/<placeId> -> game icon (Roblox thumbnails API, cached).
-//   Website: GET /go -> new session (no device yet) -> LootLabs. The key binds to the first device that uses it.
+//   Website: GET /go -> new session (no device yet) -> ad page -> LootLabs. The key binds to the first device that uses it.
 
 const DISCORD = 'https://discord.gg/8nsm67njG';
 const LOOT = 'https://loot-link.com/s?RZhdNgsF';
 const KEY_HOURS = 6;
-// Ad network script (Adsterra Popunder). Added to every page the Worker renders
-// (/getkey, /claim, errors). Empty string = no ads.
-const AD_SNIPPET = '<script data-cfasync="false" src="https://capitalhospitals.org/1/4eff073a70b03e1d74917d6de5abfa0b"></script>';
+// Ad network scripts (Adsterra Popunder + Social Bar). Added to every page the Worker renders
+// (/go, /getkey, /claim, errors). Empty string = no ads.
+const AD_SNIPPET =
+  '<script data-cfasync="false" src="https://capitalhospitals.org/1/4eff073a70b03e1d74917d6de5abfa0b"></script>' +
+  '<script data-cfasync="false" src="https://czernik.org/14/27381da0edf977f44be92a0d38e09382"></script>';
 const COOKIE_ATTRS = '; Max-Age=86400; Path=/; Secure; HttpOnly; SameSite=Lax';
 const PUID_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789';
 
@@ -107,9 +109,15 @@ async function createSession(env, hwid) {
   return r.ok ? puid : null;
 }
 
+// Shown before the LootLabs link so the ads load on our own page first.
+const ADBLOCK_NOTICE =
+  '<p id="abn" style="display:none;color:#ff6b6b"><strong>Ad blocker detected.</strong> Ads keep this key system free. Please turn your ad blocker off for this site, then refresh.</p>' +
+  '<script>(function(){var b=document.createElement("div");b.className="adsbox ad-banner";b.style.cssText="position:absolute;height:10px;width:10px;left:-999px";document.body.appendChild(b);setTimeout(function(){if(b.offsetHeight===0||getComputedStyle(b).display==="none"){document.getElementById("abn").style.display="block"}},1500)})()</script>';
+
 function keyPage(puid) {
   const inner =
     '<h1>Get your <em>key</em></h1><p>Step 1: join the Discord. Step 2: finish the link. When it is done, your key appears on the claim page. Copy it into the script.</p>' +
+    ADBLOCK_NOTICE +
     '<div class="row"><a class="btn ghost" href="' + DISCORD + '" target="_blank">1. Join Discord</a>' +
     '<a class="btn" href="' + LOOT + '&puid=' + puid + '">2. Continue to get key</a></div>';
   return page('Get Key', inner);
@@ -123,19 +131,11 @@ function openFromGamePage() {
 }
 
 // GET /go -> used by the website Get Key buttons. Starts a session with no device
-// (the key binds to the first device that uses it) and sends the user to LootLabs.
+// (the key binds to the first device that uses it), shows an ad page, then the user continues to LootLabs.
 async function go(env) {
   const puid = await createSession(env, null);
   if (!puid) return page('Error', '<h1>Something <em>broke</em></h1><p>Could not start your session. Try again in a minute.</p>', 500);
-  return new Response(null, {
-    status: 302,
-    headers: {
-      Location: LOOT + '&puid=' + puid,
-      'Cache-Control': 'no-store',
-      'Referrer-Policy': 'no-referrer',
-      'Set-Cookie': 'puid=' + puid + COOKIE_ATTRS,
-    },
-  });
+  return keyPage(puid);
 }
 
 // POST /start {hwid} -> {ok, ticket}. Called by the loader, so the device id
