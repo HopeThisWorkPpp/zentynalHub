@@ -1,3 +1,3 @@
-// Change this one line if your backend URL ever moves.
-// Must end without a trailing slash. The n8n workflow "Zentynal Key System" serves /getkey, /claim and /check here.
-window.ZENT_API = 'https://sawend.app.n8n.cloud/webhook/zentkey';
+// Backend base URL. Empty = same origin (this Cloudflare Worker serves /getkey, /claim and /check).
+// Must end without a trailing slash.
+window.ZENT_API = '';
