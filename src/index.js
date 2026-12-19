@@ -121,6 +121,14 @@ const PREMIUM_BOX =
   '<div style="font-size:.9em;opacity:.75;margin:4px 0 10px">No checkpoints, no ads. Buy or redeem Premium with the bot in our Discord.</div>' +
   '<a class="btn ghost" href="' + DISCORD + '" target="_blank">Get Premium</a></div>';
 
+// Copy button for the claim page (clipboard API with a fallback for mobile / non-secure browsers).
+const COPY_BUTTON =
+  '<button type="button" id="cp" class="btn" style="margin-top:14px;width:100%;cursor:pointer">Copy key</button>' +
+  '<script>(function(){var b=document.getElementById("cp"),k=document.getElementById("k");' +
+  'function ok(){b.textContent="Copied!";setTimeout(function(){b.textContent="Copy key"},2000)}' +
+  'function fb(){var a=document.createElement("textarea");a.value=k.textContent;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(a);a.focus();a.select();a.setSelectionRange(0,99999);try{document.execCommand("copy");ok()}catch(e){b.textContent="Press and hold the key to copy"}document.body.removeChild(a)}' +
+  'b.onclick=function(){var t=k.textContent;if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,fb)}else{fb()}}})()</script>';
+
 // One row of the progress list. state: 'done' | 'active' | 'todo'
 function stepRow(n, state, title, text) {
   const dot =
@@ -216,7 +224,7 @@ async function claim(request, url, env) {
   const s = rows[0];
   if (!s) return page('Claim Key', '<h1>No session <em>found</em></h1><p>Press Get Key in the game again to start a new one.</p>');
   if (s.status === 'done' && s.key) {
-    return page('Claim Key', '<h1>Your <em>key</em></h1><p>Valid for ' + KEY_HOURS + ' hours. Copy it and paste it into the script.</p><div class="code" style="user-select:all">' + s.key + '</div>');
+    return page('Claim Key', '<h1>Your <em>key</em></h1><p>Valid for ' + KEY_HOURS + ' hours. Copy it and paste it into the script.</p><div class="code" id="k" style="user-select:all">' + s.key + '</div>' + COPY_BUTTON);
   }
   return page('Claim Key', '<h1>Not finished <em>yet</em></h1><p>Complete the link first, then refresh this page.</p>');
 }
