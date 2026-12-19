@@ -114,6 +114,13 @@ const ADBLOCK_NOTICE =
   '<p id="abn" style="display:none;color:#ff6b6b"><strong>Ad blocker detected.</strong> Ads keep this key system free. Please turn your ad blocker off for this site, then refresh.</p>' +
   '<script>(function(){var b=document.createElement("div");b.className="adsbox ad-banner";b.style.cssText="position:absolute;height:10px;width:10px;left:-999px";document.body.appendChild(b);setTimeout(function(){if(b.offsetHeight===0||getComputedStyle(b).display==="none"){document.getElementById("abn").style.display="block"}},1500)})()</script>';
 
+// Premium upsell. Premium is bought / redeemed through the Discord bot.
+const PREMIUM_BOX =
+  '<div style="margin:18px 0 6px;padding:14px 16px;border:1px solid #3a3a3a;border-radius:14px">' +
+  '<div style="font-weight:800">Skip the wait with <em>Premium</em></div>' +
+  '<div style="font-size:.9em;opacity:.75;margin:4px 0 10px">No checkpoints, no ads. Buy or redeem Premium with the bot in our Discord.</div>' +
+  '<a class="btn ghost" href="' + DISCORD + '" target="_blank">Get Premium</a></div>';
+
 // One row of the progress list. state: 'done' | 'active' | 'todo'
 function stepRow(n, state, title, text) {
   const dot =
@@ -139,7 +146,8 @@ function keyPage(puid) {
     stepRow(3, 'todo', 'Claim your key', 'Your key shows up here when the checkpoint is done.') +
     ADBLOCK_NOTICE +
     '<div class="row"><a class="btn ghost" href="' + DISCORD + '" target="_blank">1. Join Discord</a>' +
-    '<a class="btn" href="' + LOOT + '&puid=' + puid + '">2. Continue to checkpoint</a></div>';
+    '<a class="btn" href="' + LOOT + '&puid=' + puid + '">2. Continue to checkpoint</a></div>' +
+    PREMIUM_BOX;
   return page('Key Progress', inner);
 }
 
