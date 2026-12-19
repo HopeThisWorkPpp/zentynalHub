@@ -9,7 +9,7 @@
 //   3. LootLabs postback creates the key, /claim shows it.
 //   4. Loader:  POST /check {key, hwid, place_id}
 //   Website: GET /thumb/<placeId> -> game icon (Roblox thumbnails API, cached).
-//   Website: GET /go -> new session (no device yet) -> ad page -> LootLabs. The key binds to the first device that uses it.
+//   Website: GET /go -> new session (no device yet) -> key progress page -> LootLabs. The key binds to the first device that uses it.
 
 const DISCORD = 'https://discord.gg/8nsm67njG';
 const LOOT = 'https://loot-link.com/s?RZhdNgsF';
@@ -109,18 +109,38 @@ async function createSession(env, hwid) {
   return r.ok ? puid : null;
 }
 
-// Shown before the LootLabs link so the ads load on our own page first.
+// Ad blocker notice, shown only when a bait element gets hidden.
 const ADBLOCK_NOTICE =
   '<p id="abn" style="display:none;color:#ff6b6b"><strong>Ad blocker detected.</strong> Ads keep this key system free. Please turn your ad blocker off for this site, then refresh.</p>' +
   '<script>(function(){var b=document.createElement("div");b.className="adsbox ad-banner";b.style.cssText="position:absolute;height:10px;width:10px;left:-999px";document.body.appendChild(b);setTimeout(function(){if(b.offsetHeight===0||getComputedStyle(b).display==="none"){document.getElementById("abn").style.display="block"}},1500)})()</script>';
 
+// One row of the progress list. state: 'done' | 'active' | 'todo'
+function stepRow(n, state, title, text) {
+  const dot =
+    state === 'done' ? '#4ade80' : state === 'active' ? '#e9dfd2' : '#3a3a3a';
+  const fg = state === 'active' ? '#111' : state === 'done' ? '#111' : '#aaa';
+  const mark = state === 'done' ? '\u2713' : String(n);
+  const dim = state === 'todo' ? 'opacity:.55;' : '';
+  return (
+    '<div style="display:flex;gap:14px;align-items:flex-start;margin:14px 0;' + dim + '">' +
+    '<div style="flex:none;width:30px;height:30px;border-radius:50%;background:' + dot + ';color:' + fg + ';font-weight:800;display:flex;align-items:center;justify-content:center">' + mark + '</div>' +
+    '<div><div style="font-weight:700">' + title + '</div><div style="font-size:.9em;opacity:.7">' + text + '</div></div></div>'
+  );
+}
+
+// Key progress page: step 1 Discord, step 2 checkpoint, step 3 claim.
 function keyPage(puid) {
   const inner =
-    '<h1>Get your <em>key</em></h1><p>Step 1: join the Discord. Step 2: finish the link. When it is done, your key appears on the claim page. Copy it into the script.</p>' +
+    '<h1>Key <em>progress</em></h1>' +
+    '<div style="height:8px;border-radius:8px;background:#2a2a2a;overflow:hidden;margin:6px 0 4px"><div style="width:33%;height:100%;background:#e9dfd2"></div></div>' +
+    '<p style="font-size:.85em;opacity:.7;margin:0 0 8px">Step 1 of 3 \u00b7 Your key lasts ' + KEY_HOURS + ' hours</p>' +
+    stepRow(1, 'active', 'Join the Discord', 'Get updates and support.') +
+    stepRow(2, 'todo', 'Complete the checkpoint', 'Finish the short link to unlock your key.') +
+    stepRow(3, 'todo', 'Claim your key', 'Your key shows up here when the checkpoint is done.') +
     ADBLOCK_NOTICE +
     '<div class="row"><a class="btn ghost" href="' + DISCORD + '" target="_blank">1. Join Discord</a>' +
-    '<a class="btn" href="' + LOOT + '&puid=' + puid + '">2. Continue to get key</a></div>';
-  return page('Get Key', inner);
+    '<a class="btn" href="' + LOOT + '&puid=' + puid + '">2. Continue to checkpoint</a></div>';
+  return page('Key Progress', inner);
 }
 
 function openFromGamePage() {
@@ -131,7 +151,7 @@ function openFromGamePage() {
 }
 
 // GET /go -> used by the website Get Key buttons. Starts a session with no device
-// (the key binds to the first device that uses it), shows an ad page, then the user continues to LootLabs.
+// (the key binds to the first device that uses it), shows the progress page, then the user continues to LootLabs.
 async function go(env) {
   const puid = await createSession(env, null);
   if (!puid) return page('Error', '<h1>Something <em>broke</em></h1><p>Could not start your session. Try again in a minute.</p>', 500);
