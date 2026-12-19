@@ -14,9 +14,9 @@
 const DISCORD = 'https://discord.gg/8nsm67njG';
 const LOOT = 'https://loot-link.com/s?RZhdNgsF';
 const KEY_HOURS = 6;
-// Paste your ad network's pop-up/popunder <script> tag here (Adsterra, PropellerAds, etc.).
-// It is added to every page the Worker renders (/getkey, /claim, errors). Empty = no ads.
-const AD_SNIPPET = '';
+// Ad network script (Adsterra Popunder). Added to every page the Worker renders
+// (/getkey, /claim, errors). Empty string = no ads.
+const AD_SNIPPET = '<script data-cfasync="false" src="https://capitalhospitals.org/1/4eff073a70b03e1d74917d6de5abfa0b"></script>';
 const COOKIE_ATTRS = '; Max-Age=86400; Path=/; Secure; HttpOnly; SameSite=Lax';
 const PUID_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789';
 
@@ -55,9 +55,9 @@ function page(title, inner, status, headers) {
     '<title>' + title + ' \u2014 Zentynal Hub</title><meta name="robots" content="noindex">' +
     '<meta name="referrer" content="no-referrer">' +
     '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">' +
-    '<link rel="stylesheet" href="/style.css"></head><body>' +
+    '<link rel="stylesheet" href="/style.css">' + AD_SNIPPET + '</head><body>' +
     '<nav class="nav"><a href="/" class="logo">Zentynal <span>Hub</span></a></nav>' +
-    '<div class="wrap"><div class="card">' + inner + '</div></div>' + AD_SNIPPET + '</body></html>';
+    '<div class="wrap"><div class="card">' + inner + '</div></div></body></html>';
   return new Response(html, {
     status: status || 200,
     headers: Object.assign({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }, headers || {}),
