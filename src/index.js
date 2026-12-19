@@ -13,7 +13,10 @@
 
 const DISCORD = 'https://discord.gg/8nsm67njG';
 const LOOT = 'https://loot-link.com/s?RZhdNgsF';
-const KEY_HOURS = 12;
+const KEY_HOURS = 6;
+// Paste your ad network's pop-up/popunder <script> tag here (Adsterra, PropellerAds, etc.).
+// It is added to every page the Worker renders (/getkey, /claim, errors). Empty = no ads.
+const AD_SNIPPET = '';
 const COOKIE_ATTRS = '; Max-Age=86400; Path=/; Secure; HttpOnly; SameSite=Lax';
 const PUID_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789';
 
@@ -54,7 +57,7 @@ function page(title, inner, status, headers) {
     '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">' +
     '<link rel="stylesheet" href="/style.css"></head><body>' +
     '<nav class="nav"><a href="/" class="logo">Zentynal <span>Hub</span></a></nav>' +
-    '<div class="wrap"><div class="card">' + inner + '</div></div></body></html>';
+    '<div class="wrap"><div class="card">' + inner + '</div></div>' + AD_SNIPPET + '</body></html>';
   return new Response(html, {
     status: status || 200,
     headers: Object.assign({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }, headers || {}),
@@ -184,7 +187,7 @@ async function claim(request, url, env) {
   const s = rows[0];
   if (!s) return page('Claim Key', '<h1>No session <em>found</em></h1><p>Press Get Key in the game again to start a new one.</p>');
   if (s.status === 'done' && s.key) {
-    return page('Claim Key', '<h1>Your <em>key</em></h1><p>Valid for 12 hours. Copy it and paste it into the script.</p><div class="code" style="user-select:all">' + s.key + '</div>');
+    return page('Claim Key', '<h1>Your <em>key</em></h1><p>Valid for ' + KEY_HOURS + ' hours. Copy it and paste it into the script.</p><div class="code" style="user-select:all">' + s.key + '</div>');
   }
   return page('Claim Key', '<h1>Not finished <em>yet</em></h1><p>Complete the link first, then refresh this page.</p>');
 }
