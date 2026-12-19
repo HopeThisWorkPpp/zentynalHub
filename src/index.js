@@ -136,7 +136,7 @@ function stepRow(n, state, title, text) {
 }
 
 // Key progress page: step 1 Discord, step 2 checkpoint, step 3 claim.
-function keyPage(puid) {
+function keyPage(puid, headers) {
   const inner =
     '<h1>Key <em>progress</em></h1>' +
     '<div style="height:8px;border-radius:8px;background:#2a2a2a;overflow:hidden;margin:6px 0 4px"><div style="width:33%;height:100%;background:#e9dfd2"></div></div>' +
@@ -148,7 +148,7 @@ function keyPage(puid) {
     '<div class="row"><a class="btn ghost" href="' + DISCORD + '" target="_blank">1. Join Discord</a>' +
     '<a class="btn" href="' + LOOT + '&puid=' + puid + '">2. Continue to checkpoint</a></div>' +
     PREMIUM_BOX;
-  return page('Key Progress', inner);
+  return page('Key Progress', inner, 200, headers);
 }
 
 function openFromGamePage() {
@@ -160,10 +160,11 @@ function openFromGamePage() {
 
 // GET /go -> used by the website Get Key buttons. Starts a session with no device
 // (the key binds to the first device that uses it), shows the progress page, then the user continues to LootLabs.
+// Sets the puid cookie so /claim reads THIS session (not an older one).
 async function go(env) {
   const puid = await createSession(env, null);
   if (!puid) return page('Error', '<h1>Something <em>broke</em></h1><p>Could not start your session. Try again in a minute.</p>', 500);
-  return keyPage(puid);
+  return keyPage(puid, { 'Set-Cookie': 'puid=' + puid + COOKIE_ATTRS });
 }
 
 // POST /start {hwid} -> {ok, ticket}. Called by the loader, so the device id
@@ -205,7 +206,7 @@ async function getKey(request, url, env) {
   return openFromGamePage();
 }
 
-// GET /claim  (uses the browser cookie from /getkey)
+// GET /claim  (uses the browser cookie from /go or /getkey)
 async function claim(request, url, env) {
   const puid = getCookiePuid(request);
   if (!puid) {
