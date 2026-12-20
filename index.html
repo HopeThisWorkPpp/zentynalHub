@@ -1,58 +1,54 @@
-<!DOCTYPE html><html lang="en"><head><title>Zentynal Hub — One Loader. Every Game.</title><meta name="description" content="Zentynal Hub: one loader, every game. Get your free 6 hour key.">
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#e7ded1">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Zentynal Hub">
-<meta property="og:title" content="Zentynal Hub — One loader. Every game.">
-<meta property="og:description" content="Paste one line, join a supported game, and the right script loads. Free 6-hour keys, premium keys that never expire.">
-<meta name="twitter:card" content="summary">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Fraunces:ital,wght@1,400&family=Inter:wght@400;600;700;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css">
-<link rel="stylesheet" href="/cinematic.css">
-<link rel="stylesheet" href="/cinematic-plus.css">
-<link rel="stylesheet" href="/zentynal-ui.css">
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zentynal Hub — One Loader. Every Game.</title>
+<meta name="description" content="Zentynal Hub: paste one line, join a supported game, and the right script loads. Free 6-hour keys, premium keys that never expire.">
+<meta name="theme-color" content="#070708">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Zentynal Hub"><meta property="og:title" content="Zentynal Hub — One loader. Every game."><meta property="og:description" content="Paste one line, join a supported game, and the right script loads."><meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Fraunces:ital,wght@1,400&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/zentynal-ui.css">
+<script>document.documentElement.className='js'</script>
 </head><body>
-<nav class="nav"><a href="/" class="logo">Zentynal <span>Hub</span></a><div class="links"><a href="/" class="on">Home</a><a href="/games" class="">Games</a><a href="/go">Get Key</a><a href="https://discord.gg/8nsm67njG" target="_blank">Discord</a></div></nav>
-<div class="wrap">
-<div class="card hero-card"><div class="hero">
-  <div>
-    <div class="eyebrow">Zentynal · one hub, every game</div>
-    <h1>One loader.<em>Every game you play.</em></h1>
-    <p>Paste one line, join a supported game, and the right script loads. Free 6-hour keys, premium keys that never expire.</p>
-    <div class="row"><a class="btn" href="/go">Get Key</a><a class="btn ghost" href="/games">Browse games</a></div>
+<header class="top"><nav class="nav"><a href="/" class="logo">Zentynal <span>Hub</span></a><button class="burger" type="button" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button><div class="links" id="links"><a href="/" class="on">Home</a><a href="/games">Games</a><a href="/features">Features</a><a href="/faq">FAQ</a><a href="https://discord.gg/8nsm67njG" target="_blank" rel="noopener">Discord</a><a class="btn sm" href="/go">Get Key</a></div></nav></header>
+<main class="wrap">
+<section class="hero">
+  <div class="pill"><i></i>Key system online</div>
+  <h1 class="brand">Zentynal</h1>
+  <p class="tagline">One loader. Every game.</p>
+  <div class="rot">The best <b id="rot-word">game</b> script</div>
+  <div class="loader">
+    <code id="loader">loadstring(game:HttpGet("https://raw.githubusercontent.com/HopeThisWorkPpp/Beyond-nen/main/loader.lua"))()</code>
+    <button class="icon-btn" type="button" aria-label="Copy loader" onclick="copyLoader(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>
+    <a class="icon-btn dc" href="https://discord.gg/8nsm67njG" target="_blank" rel="noopener" aria-label="Discord"><svg viewBox="0 0 24 24" fill="#fff"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.2.5a18 18 0 0 0-6.4 0L8.6 3a19.8 19.8 0 0 0-4.9 1.4C.6 9 0 13.5.3 18a19.9 19.9 0 0 0 6 3l.5-.8a13 13 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4a13 13 0 0 1-2 1l.5.8a19.9 19.9 0 0 0 6-3c.4-5.2-.7-9.7-3.2-13.6ZM8.5 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.1 1.1 2.1 2.4-.9 2.4-2.1 2.4Zm7 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.1 1.1 2.1 2.4-.9 2.4-2.1 2.4Z"/></svg></a>
   </div>
-  <div>
-    <div class="terminal">
-      <div class="t-head"><b>loader.lua</b><span>secure · cloud updated</span></div>
-      <div class="code" id="loader">loadstring(game:HttpGet("https://raw.githubusercontent.com/HopeThisWorkPpp/Beyond-nen/main/loader.lua"))()</div>
-      <button class="copy" onclick="copyLoader(this)">Copy loader →</button>
-    </div>
-    <div class="live">Key system online</div>
-  </div>
-</div></div>
+  <div class="row center" style="margin-top:22px"><a class="btn" href="/go">Get free key</a><a class="btn ghost" href="/games">Browse games</a></div>
+  <p class="fine">Free keys last 6 hours · Premium keys never expire</p>
+</section>
 
-<div class="stats">
-  <div class="stat"><b>18</b><span>Supported games</span></div>
-  <div class="stat"><b>6h</b><span>Free key length</span></div>
+<div class="stats reveal">
+  <div class="stat"><b class="game-total" data-count="18">18</b><span>Supported games</span></div>
+  <div class="stat"><b><span data-count="6">6</span>h</b><span>Free key length</span></div>
   <div class="stat"><b>∞</b><span>Premium keys never expire</span></div>
   <div class="stat"><b>24/7</b><span>Discord support</span></div>
 </div>
 
-<div class="section" id="trailer">
-  <div class="tag-line">Trailer</div>
-  <h2>See it <em>in motion.</em></h2>
-  <div class="trailer" id="zc-trailer">
-    <div class="bg"></div>
-    <div class="bar t"></div><div class="bar b"></div>
-    <div class="scene"><div class="big"></div><div class="small"></div><div class="code-line"></div></div>
-    <button class="snd" type="button">Sound on</button>
-    <button class="play" type="button"><span>▶</span><span>Play trailer</span></button>
-    <div class="prog"></div>
+<section class="section reveal" id="how">
+  <div class="sec-head"><div class="tag-line">How it works</div><h2>Two minutes <em>to in-game.</em></h2></div>
+  <div class="grid3">
+    <div class="s3"><i>1</i><h3>Copy the loader</h3><p>Tap the copy button above and run it in your executor. It never changes.</p></div>
+    <div class="s3"><i>2</i><h3>Get your key</h3><p>Press <strong>Get Key</strong>, finish the short checkpoint in the same browser, and turn your ad blocker off for this site.</p></div>
+    <div class="s3"><i>3</i><h3>Paste and play</h3><p>Paste the key into the key screen. The script for your game loads on its own.</p></div>
   </div>
-</div>
+  <p class="notice" style="text-align:center;margin-left:auto;margin-right:auto">Free keys are locked to your device. Premium skips the checkpoint and never expires.</p>
+</section>
 
-<div class="section" id="preview">
-  <div class="tag-line">In-game preview</div>
-  <h2>Execute. <em>Play.</em></h2>
+<section class="section reveal">
+  <div class="sec-head"><div class="tag-line">Games</div><h2>Featured <em>games.</em></h2><p>The list below is live. When a game is added to the hub, it shows up here by itself.</p></div>
+  <div class="games" id="featured"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  <div class="more"><a class="btn ghost" href="/games">All <span class="game-total">18</span> games →</a></div>
+</section>
+
+<section class="section reveal" id="preview">
+  <div class="sec-head"><div class="tag-line">In-game preview</div><h2>Execute. <em>Play.</em></h2></div>
   <div class="zu" id="zu">
     <div class="zu-sky"></div>
     <div class="zu-esp e1"><i>Enemy · 24m</i></div><div class="zu-esp e2"><i>Enemy · 41m</i></div>
@@ -88,25 +84,11 @@
     <div class="zu-cur"><svg width="18" height="22" viewBox="0 0 18 22"><path d="M1 1l14 10-6 1.5 3.5 7-2.5 1.2-3.5-7L1 18z" fill="#fff" stroke="#111" stroke-width="1.2"/></svg></div>
     <button class="zu-play" type="button"><span>▶</span><span>Run preview</span></button>
   </div>
-  <p class="notice gp-note">Animated recreation of the Zentynal UI (same colors, layout and tabs). Game menu contents are illustrative.</p>
-</div>
+  <p class="notice" style="text-align:center;margin-left:auto;margin-right:auto">Animated recreation of the Zentynal UI (same colors, layout and tabs). Game menu contents are illustrative.</p>
+</section>
 
-<div class="section" id="get-key">
-  <div class="tag-line">01 — How it works</div>
-  <h2>Two minutes <em>to in-game.</em></h2>
-  <div class="steps">
-    <div class="step"><b>1</b><span>Run the loader above in your executor.</span></div>
-    <div class="step"><b>2</b><span>Press <strong>Get Key</strong> here or in the key screen.</span></div>
-    <div class="step"><b>3</b><span>Finish the short checkpoint in the <strong>same browser</strong>. Turn your ad blocker off for this site.</span></div>
-    <div class="step"><b>4</b><span>Copy your key and paste it into the key screen.</span></div>
-  </div>
-  <p class="notice">Free keys last 6 hours and are locked to your device. Premium skips the checkpoint and never expires.</p>
-  <div class="row" style="margin-top:20px"><a class="btn" href="/go">Get Key</a><a class="btn ghost" href="https://discord.gg/8nsm67njG" target="_blank">Get Premium</a></div>
-</div>
-
-<div class="section">
-  <div class="tag-line">02 — Why Zentynal</div>
-  <h2>One line, <em>kept current.</em></h2>
+<section class="section reveal">
+  <div class="sec-head"><div class="tag-line">Why Zentynal</div><h2>One line, <em>kept current.</em></h2></div>
   <div class="grid3">
     <div class="feat"><i>01</i><h3>One line, forever</h3><p>The loader never changes. Fixes arrive from the cloud the next time you execute.</p></div>
     <div class="feat"><i>02</i><h3>Auto-detects the game</h3><p>Join a supported title, execute, and the matching script loads.</p></div>
@@ -115,11 +97,16 @@
     <div class="feat"><i>05</i><h3>Device-locked</h3><p>Your key is bound to your device so it stays yours.</p></div>
     <div class="feat"><i>06</i><h3>A Discord that answers</h3><p>Support, updates and game suggestions in one server.</p></div>
   </div>
-  <div class="row" style="margin-top:28px"><a class="btn ghost" href="https://discord.gg/8nsm67njG" target="_blank">Join Discord</a><a class="btn ghost" href="/games">Supported games</a></div>
-</div>
-</div>
-<footer class="footer">© 2026 Zentynal Hub. Not affiliated with Roblox Corporation.</footer>
-<script>function copyLoader(b){navigator.clipboard.writeText(document.getElementById('loader').textContent).then(function(){b.textContent='Copied!';setTimeout(function(){b.textContent='Copy loader →'},1500)})}</script>
-<script src="/cinematic.js" defer></script>
+  <div class="more"><a class="btn ghost" href="/features">See all features</a></div>
+</section>
+
+<section class="cta reveal">
+  <h2>Ready when <em>you are.</em></h2>
+  <p>Get a free 6-hour key in about a minute, or skip the wait with Premium.</p>
+  <div class="row center"><a class="btn" href="/go">Get free key</a><a class="btn ghost" href="https://discord.gg/8nsm67njG" target="_blank" rel="noopener">Get Premium</a></div>
+</section>
+</main>
+<footer class="footer"><div class="fgrid"><div><a href="/" class="logo">Zentynal <span>Hub</span></a><p>One loader. Every game.</p></div><div><b>Product</b><a class="l" href="/games">Games</a><a class="l" href="/features">Features</a><a class="l" href="/go">Get Key</a></div><div><b>Community</b><a class="l" href="https://discord.gg/8nsm67njG" target="_blank" rel="noopener">Discord</a><a class="l" href="/faq">FAQ</a></div></div><div class="fbase">© 2026 Zentynal Hub. Not affiliated with Roblox Corporation.</div></footer>
+<script src="/site.js" defer></script>
 <script src="/zentynal-ui.js" defer></script>
 </body></html>

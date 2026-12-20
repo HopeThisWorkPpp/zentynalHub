@@ -1,6 +1,6 @@
 {
   "name": "zentynalhub",
-  "main": "src/index.js",
+  "main": "src/entry.js",
   "compatibility_date": "2025-01-01",
   "assets": {
     "directory": ".",
