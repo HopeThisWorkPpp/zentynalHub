@@ -1,29 +1,35 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Features — Zentynal Hub</title>
-<meta name="description" content="What Zentynal Hub does: one loader, automatic game detection, cloud updates, free and premium keys.">
+<meta name="description" content="Browse every game's tabs and features in Zentynal Hub.">
 <meta name="theme-color" content="#070708">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Fraunces:ital,wght@1,400&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/features.css">
 <script>document.documentElement.className='js'</script>
 </head><body>
 <header class="top"><nav class="nav"><a href="/" class="logo">Zentynal <span>Hub</span></a><button class="burger" type="button" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button><div class="links" id="links"><a href="/">Home</a><a href="/games">Games</a><a href="/features" class="on">Features</a><a href="/faq">FAQ</a><a href="https://discord.gg/8nsm67njG" target="_blank" rel="noopener">Discord</a><a class="btn sm" href="/go">Get Key</a></div></nav></header>
 <main class="wrap">
 <section class="phead">
   <div class="eyebrow">Zentynal · features</div>
-  <h1>Built to stay<em>out of your way.</em></h1>
-  <p>One loader, one key, and a hub that keeps itself up to date.</p>
+  <h1>See what every game<em>can do.</em></h1>
+  <p>Pick a game and browse its tabs and options, straight from the live scripts.</p>
 </section>
-<div class="grid3">
-  <div class="feat reveal"><i>01</i><h3>One line, forever</h3><p>The loader never changes. Fixes and new games arrive from the cloud the next time you execute.</p></div>
-  <div class="feat reveal"><i>02</i><h3>Auto-detects the game</h3><p>Join a supported title, execute, and the matching script loads. No menus to dig through.</p></div>
-  <div class="feat reveal"><i>03</i><h3>Zentynal UI</h3><p>One clean interface across every game: your key card, a changelog tab, and saved themes.</p></div>
-  <div class="feat reveal"><i>04</i><h3>Device-locked keys</h3><p>Your key binds to the first device that uses it, so it stays yours.</p></div>
-  <div class="feat reveal"><i>05</i><h3>Free to try</h3><p>One short checkpoint gets you 6 hours. No card needed.</p></div>
-  <div class="feat reveal"><i>06</i><h3>Live games list</h3><p>The site reads the same list the loader uses, so what you see here is what actually loads.</p></div>
-  <div class="feat reveal"><i>07</i><h3>Phone friendly</h3><p>Copy buttons for the loader and your key are built to work on mobile browsers.</p></div>
-  <div class="feat reveal"><i>08</i><h3>Premium games</h3><p>Premium keys unlock premium-only games and never expire.</p></div>
-  <div class="feat reveal"><i>09</i><h3>A Discord that answers</h3><p>Support, updates and game suggestions in one server.</p></div>
+<div class="fx" id="fx">
+  <aside class="fx-side">
+    <div class="fx-pick"><span class="ic" id="fx-ic"></span><select id="fx-game" aria-label="Choose a game"><option>Loading…</option></select></div>
+    <div class="fx-banner" id="fx-ban"></div>
+    <div class="fx-meta" id="fx-meta"></div>
+    <div class="fx-note" id="fx-note"></div>
+    <a class="btn" href="/go">Get free key</a>
+  </aside>
+  <div class="fx-main">
+    <nav class="fx-rail" id="fx-rail" aria-label="Tabs"><div class="fx-brand" id="fx-brand"><b>Zentynal Hub</b><span></span></div></nav>
+    <div class="fx-body">
+      <div class="fx-bar"><div class="fx-crumb" id="fx-crumb">Zentynal Hub</div><input class="fx-search" id="fx-q" type="search" placeholder="Search features…" aria-label="Search features"></div>
+      <div class="fx-cols" id="fx-cols"></div>
+    </div>
+  </div>
 </div>
 <section class="section reveal">
   <div class="sec-head"><div class="tag-line">Plans</div><h2>Free or <em>Premium.</em></h2></div>
@@ -44,4 +50,5 @@
 </main>
 <footer class="footer"><div class="fgrid"><div><a href="/" class="logo">Zentynal <span>Hub</span></a><p>One loader. Every game.</p></div><div><b>Product</b><a class="l" href="/games">Games</a><a class="l" href="/features">Features</a><a class="l" href="/go">Get Key</a></div><div><b>Community</b><a class="l" href="https://discord.gg/8nsm67njG" target="_blank" rel="noopener">Discord</a><a class="l" href="/faq">FAQ</a></div></div><div class="fbase">© 2026 Zentynal Hub. Not affiliated with Roblox Corporation.</div></footer>
 <script src="/site.js" defer></script>
+<script src="/features.js" defer></script>
 </body></html>
