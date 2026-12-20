@@ -10,8 +10,9 @@
 //   4. Loader:  POST /check {key, hwid, place_id}
 //   Website: GET /thumb/<placeId> -> game icon (Roblox thumbnails API, cached).
 //   Website: GET /go -> provider picker (LootLabs / Work.ink). /go/lootlabs and /go/workink continue the session in the cookie.
-//   Work.ink returns to /workink/return?t=<token>. Card/PayPal Premium: POST /buy {plan} -> SellAuth checkout.
-//   Optional secrets: WORKINK_LINK (full work.ink link), WORKINK_LINK_ID, SELLAUTH_API_KEY, SELLAUTH_SHOP_ID
+//   Work.ink returns to /workink/return?t=<token>.
+//   Premium is paid with crypto (NOWPayments) through the Discord bot.
+//   Optional secrets: WORKINK_LINK (full work.ink link), WORKINK_LINK_ID
 //   Website: GET /go -> new session (no device yet) -> key progress page -> LootLabs. The key binds to the first device that uses it.
 
 const DISCORD = 'https://discord.gg/8nsm67njG';
@@ -24,13 +25,6 @@ const AD_SNIPPET =
   '<script data-cfasync="false" src="https://czernik.org/14/27381da0edf977f44be92a0d38e09382"></script>';
 const COOKIE_ATTRS = '; Max-Age=86400; Path=/; Secure; HttpOnly; SameSite=Lax';
 const PUID_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789';
-// Premium plans sold on the website (same plans and USD prices as the Discord bot). days null = lifetime.
-const PREMIUM_PLANS = {
-  '1day': { days: 1, price: 1, name: 'Zentynal Premium - 1 Day' },
-  '1week': { days: 7, price: 2, name: 'Zentynal Premium - 1 Week' },
-  '1month': { days: 30, price: 5, name: 'Zentynal Premium - 1 Month' },
-  lifetime: { days: null, price: 15, name: 'Zentynal Premium - Lifetime' },
-};
 
 function rand(len, chars) {
   const a = new Uint8Array(len);
@@ -297,54 +291,6 @@ async function postback(secret, url, env) {
   return new Response(key ? 'ok' : 'ignored', { status: 200 });
 }
 
-// POST /buy (form field: plan) -> creates an unused Premium key, opens a SellAuth checkout that
-// delivers that key after payment (cards, PayPal and more). The key is only shown once the invoice is paid.
-async function buy(request, env) {
-  let planId = '';
-  try {
-    planId = String((await request.formData()).get('plan') || '');
-  } catch (e) {}
-  const p = PREMIUM_PLANS[planId];
-  if (!p) return page('Premium', '<h1>Unknown <em>plan</em></h1><a class="btn" href="/premium">Back to Premium</a>', 400);
-  if (!env.SELLAUTH_API_KEY || !env.SELLAUTH_SHOP_ID) {
-    return page('Premium', '<h1>Card checkout is <em>not ready</em></h1><p>You can pay with crypto or get help in our Discord.</p><a class="btn" href="' + DISCORD + '" target="_blank">Open Discord</a>', 503);
-  }
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const key = 'ZENT-' + rand(4, chars) + '-' + rand(4, chars) + '-' + rand(4, chars);
-  const orderId = 'sa:' + planId + ':' + rand(12, PUID_CHARS);
-  const ins = await sb(env, 'zent_premium_keys', {
-    method: 'POST',
-    headers: { Prefer: 'return=minimal' },
-    body: JSON.stringify({ key: key, plan: planId, duration_days: p.days, order_id: orderId }),
-  });
-  if (!ins.ok) return page('Error', '<h1>Something <em>broke</em></h1><p>Could not start checkout. Try again in a minute.</p>', 500);
-  const r = await fetch('https://api.sellauth.com/v1/shops/' + encodeURIComponent(env.SELLAUTH_SHOP_ID) + '/checkout', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + env.SELLAUTH_API_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      cart: [
-        {
-          name: p.name,
-          price: p.price,
-          quantity: 1,
-          deliverables: [key],
-          instructions: '<p>Open our Discord, press <b>Redeem Key</b> and paste your key.</p>',
-          redirect_url: DISCORD,
-          redirect_label: 'Open Discord to redeem',
-        },
-      ],
-      currency: 'USD',
-      metadata: { order_ref: orderId },
-    }),
-  });
-  const j = await r.json().catch(() => null);
-  if (!r.ok || !j || !j.url) {
-    await sb(env, 'zent_premium_keys?key=eq.' + encodeURIComponent(key), { method: 'DELETE' });
-    return page('Error', '<h1>Checkout <em>failed</em></h1><p>Could not open the payment page. Try again, or pay with crypto in our Discord.</p><a class="btn" href="/premium">Back to Premium</a>', 502);
-  }
-  return redirect(j.url);
-}
-
 // POST /check {key, hwid, place_id}  (loader). GET /check?key=&hwid=&place_id= still works for old loaders.
 // Valid key + unsupported game still returns ok:true with supported:false and no script.
 async function check(params, env) {
@@ -405,7 +351,6 @@ export default {
       if (request.method === 'POST') {
         if (p === '/start') return await start(request, env);
         if (p === '/check') return await check(await readJson(request), env);
-        if (p === '/buy') return await buy(request, env);
       }
       if (request.method === 'GET') {
         if (p === '/go') return await go(env);
