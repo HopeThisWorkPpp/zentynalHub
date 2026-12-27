@@ -1,0 +1,111 @@
+/* Zentynal Hub — polish layer (loaded by site.js). Purely additive. */
+:root{--zp-ease:cubic-bezier(.2,.7,.2,1)}
+::selection{background:rgba(231,222,209,.9);color:#111}
+html{scrollbar-color:#33333a #070708;scrollbar-width:thin}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#070708}
+::-webkit-scrollbar-thumb{background:#2a2a30;border-radius:10px;border:2px solid #070708}
+::-webkit-scrollbar-thumb:hover{background:#3d3d46}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+
+/* Scroll progress bar */
+.zp-progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:100;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--accent),var(--green));pointer-events:none}
+
+/* Nav: hide on scroll down, show on scroll up */
+.top{transition:border-color .25s,transform .35s var(--zp-ease),background .25s}
+.top.zp-hide{transform:translateY(-100%)}
+.top.scrolled{background:rgba(7,7,8,.86)}
+.links a:not(.btn){position:relative}
+.links a:not(.btn)::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:1px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--zp-ease)}
+.links a:not(.btn):hover::after,.links a.on::after{transform:scaleX(1)}
+@media(max-width:860px){.links a:not(.btn)::after{display:none}}
+
+/* Hero */
+.hero{position:relative;isolation:isolate}
+.hero::before{content:"";position:absolute;z-index:-1;left:50%;top:6%;width:min(820px,92vw);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:conic-gradient(from 0deg,rgba(231,222,209,.16),rgba(115,239,164,.08),rgba(231,222,209,.02),rgba(231,222,209,.16));filter:blur(70px);opacity:.75;animation:zpSpin 28s linear infinite;pointer-events:none}
+@keyframes zpSpin{to{transform:translateX(-50%) rotate(360deg)}}
+.zp-particles{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.brand{background-image:linear-gradient(110deg,#fff 20%,#a9a49b 38%,#fff 50%,#a9a49b 62%,#fff 80%);background-size:260% 100%;animation:zpShine 8s linear infinite}
+@keyframes zpShine{to{background-position:-260% 0}}
+.hero .pill,.hero .brand,.hero .tagline,.hero .rot,.hero .loader,.hero .row,.hero .fine{animation:zpRise .8s var(--zp-ease) backwards}
+.hero .pill{animation-delay:.05s}.hero .brand{animation:zpRise .9s var(--zp-ease) .15s backwards,zpShine 8s linear infinite}
+.hero .tagline{animation-delay:.3s}.hero .rot{animation-delay:.4s}.hero .loader{animation-delay:.5s}.hero .row{animation-delay:.62s}.hero .fine{animation-delay:.72s}
+@keyframes zpRise{from{opacity:0;transform:translateY(22px)}}
+.loader code{transition:border-color .25s,box-shadow .25s}
+.loader:hover code{border-color:var(--accent);box-shadow:0 0 0 4px rgba(231,222,209,.06),0 10px 40px rgba(0,0,0,.5)}
+
+/* Buttons: shine sweep + press */
+.btn{position:relative;overflow:hidden;isolation:isolate}
+.btn::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);transform:translateX(-130%)}
+.btn:hover::after{transform:translateX(130%);transition:transform .75s var(--zp-ease)}
+.btn:not(.ghost):hover{box-shadow:0 10px 34px rgba(231,222,209,.22)}
+.btn:active,.icon-btn:active{transform:scale(.96)}
+
+/* Cards: spotlight + tilt + staggered entrance */
+.feat,.s3,.game,.plan,.stat{position:relative;overflow:hidden}
+.feat::after,.s3::after,.game::after,.plan::after,.stat::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(231,222,209,.11),transparent 70%)}
+.feat:hover::after,.s3:hover::after,.game:hover::after,.plan:hover::after,.stat:hover::after{opacity:1}
+.feat,.s3,.game,.plan{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px));transition:border-color .25s,box-shadow .25s,transform .18s ease-out}
+.feat:hover,.s3:hover,.game:hover,.plan:hover{--ty:-4px;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px)}
+.feat:hover,.s3:hover{box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.s3 i{background:linear-gradient(180deg,#fff,#8d8d95);-webkit-background-clip:text;background-clip:text;color:transparent}
+.js .reveal:not(.in) :is(.feat,.s3,.game,.stat,.plan,.skel){opacity:0}
+.js .reveal.in :is(.feat,.s3,.stat,.plan),.games>.game{animation:zpIn .7s var(--zp-ease) backwards;animation-delay:calc(var(--i,0)*80ms)}
+@keyframes zpIn{from{opacity:0;transform:translateY(20px) scale(.97)}}
+.grid3>*:nth-child(1),.games>*:nth-child(1),.stats>*:nth-child(1){--i:0}
+.grid3>*:nth-child(2),.games>*:nth-child(2),.stats>*:nth-child(2){--i:1}
+.grid3>*:nth-child(3),.games>*:nth-child(3),.stats>*:nth-child(3){--i:2}
+.grid3>*:nth-child(4),.games>*:nth-child(4),.stats>*:nth-child(4){--i:3}
+.grid3>*:nth-child(5),.games>*:nth-child(5){--i:4}
+.grid3>*:nth-child(6),.games>*:nth-child(6){--i:5}
+.games>*:nth-child(n+7){--i:6}
+.game .gi{transition:transform .35s var(--zp-ease),border-color .25s}
+.game:hover .gi{transform:rotate(-6deg) scale(1.08);border-color:var(--accent)}
+.tag.prem{position:relative;overflow:hidden}
+.tag.prem::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-130%);animation:zpTag 4s ease-in-out infinite}
+@keyframes zpTag{55%,100%{transform:translateX(130%)}}
+
+/* Stats */
+.stat b{background:linear-gradient(180deg,#fff,#a9a49b);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* Section headings: animated underline accent */
+.sec-head .tag-line{display:inline-flex;align-items:center;gap:10px}
+.sec-head .tag-line::before,.sec-head .tag-line::after{content:"";width:22px;height:1px;background:var(--accent);opacity:.6}
+
+/* Game marquee */
+.zp-marquee{position:relative;overflow:hidden;margin:26px 0 0;padding:6px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.zp-track{display:flex;width:max-content;gap:12px;animation:zpMarquee 48s linear infinite}
+.zp-marquee:hover .zp-track{animation-play-state:paused}
+.zp-track span{flex:none;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font:600 13px Inter,sans-serif;white-space:nowrap;transition:.2s}
+.zp-track span:hover{color:var(--ink);border-color:var(--accent)}
+@keyframes zpMarquee{to{transform:translateX(-50%)}}
+
+/* CTA glow */
+.cta{position:relative;overflow:hidden}
+.cta::before{content:"";position:absolute;left:50%;top:-40%;width:520px;height:320px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(231,222,209,.16),transparent);filter:blur(30px);animation:zpPulse 6s ease-in-out infinite alternate;pointer-events:none}
+.cta>*{position:relative}
+@keyframes zpPulse{to{opacity:.4;transform:translateX(-50%) scale(1.25)}}
+
+/* FAQ: smooth open */
+.faq details[open] p{animation:zpFaq .35s var(--zp-ease)}
+@keyframes zpFaq{from{opacity:0;transform:translateY(-6px)}}
+
+/* Back to top */
+.zp-top{position:fixed;right:20px;bottom:22px;z-index:60;width:46px;height:46px;display:grid;place-items:center;border-radius:14px;border:1px solid var(--line2);background:rgba(14,14,17,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ink);cursor:pointer;opacity:0;transform:translateY(14px) scale(.9);pointer-events:none;transition:opacity .3s,transform .3s var(--zp-ease),border-color .2s}
+.zp-top.show{opacity:1;transform:none;pointer-events:auto}
+.zp-top:hover{border-color:var(--accent)}
+.zp-top svg{width:20px;height:20px}
+
+/* Confetti canvas */
+.zp-confetti{position:fixed;inset:0;z-index:120;pointer-events:none}
+
+/* Toast polish */
+.toast{box-shadow:0 14px 40px rgba(0,0,0,.5)}
+
+/* Games page search hint */
+.toolbar input::placeholder{color:#5f5f68}
+.toolbar input:focus{box-shadow:0 0 0 4px rgba(231,222,209,.08)}
+
+@media(max-width:860px){.hero::before{filter:blur(50px)}.zp-top{right:14px;bottom:16px}}
+@media(hover:none){.feat,.s3,.game,.plan{transform:none}.feat:hover,.s3:hover,.game:hover,.plan:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.zp-track{animation:none}.hero::before,.cta::before{animation:none}.js .reveal:not(.in) :is(.feat,.s3,.game,.stat,.plan,.skel){opacity:1}}
