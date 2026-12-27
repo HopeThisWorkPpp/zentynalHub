@@ -1,5 +1,6 @@
 /* Zentynal Hub — polish layer: progress bar, back-to-top, nav auto-hide, card spotlight/tilt,
    hero particles, game marquee, copy confetti, keyboard shortcuts. Loaded by site.js. */
+(function(){var s=document.createElement('script');s.src='/extras.js';s.defer=true;document.head.appendChild(s)})();
 (function(){
 'use strict';
 var d=document;
