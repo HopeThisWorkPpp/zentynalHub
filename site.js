@@ -1,3 +1,5 @@
+// Polish layer (animations + extras). Remove this block to disable it.
+(function(){var h=document.head,l=document.createElement('link');l.rel='stylesheet';l.href='/polish.css';h.appendChild(l);var s=document.createElement('script');s.src='/polish.js';s.defer=true;h.appendChild(s)})();
 (function(){
 'use strict';
 var d=document;
