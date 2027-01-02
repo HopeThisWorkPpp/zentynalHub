@@ -4,19 +4,26 @@
 //   GET  /hub.lua, /lib.lua    -> ZentynalHub.lua, ZentynalLib.lua (proxied)
 //   GET  /games.json           -> games.json (proxied)
 //   POST /api/<function>       -> Supabase edge function (get-script, premium-key-check, presence, report-tamper)
+// Proxied .lua files have every raw GitHub repo URL rewritten to zentynal.com, so the hub and lib also load through the site.
 // It also hides repo internals (src/, supabase/, wrangler.jsonc, *.md) that the assets binding would otherwise serve,
 // skins the Worker-rendered key pages (/go, /getkey, /claim) and points the public pages at zentynal.com/l and /key.
 import base from './index.js';
 
 const RAW = 'https://raw.githubusercontent.com/HopeThisWorkPpp/Beyond-nen/main/';
+const SITE = 'https://zentynal.com/';
 const OLD_LOADER = RAW + 'loader.lua';
 const NEW_LOADER = 'https://zentynal.com/l';
 
+const LUA = 'text/plain; charset=utf-8';
 const FILES = {
-  '/l': ['loader.lua', 'text/plain; charset=utf-8'],
-  '/hub.lua': ['ZentynalHub.lua', 'text/plain; charset=utf-8'],
-  '/lib.lua': ['ZentynalLib.lua', 'text/plain; charset=utf-8'],
+  '/l': ['loader.lua', LUA],
+  '/loader.lua': ['loader.lua', LUA],
+  '/hub.lua': ['ZentynalHub.lua', LUA],
+  '/ZentynalHub.lua': ['ZentynalHub.lua', LUA],
+  '/lib.lua': ['ZentynalLib.lua', LUA],
+  '/ZentynalLib.lua': ['ZentynalLib.lua', LUA],
   '/games.json': ['games.json', 'application/json; charset=utf-8'],
+  '/changelog.json': ['changelog.json', 'application/json; charset=utf-8'],
 };
 const FUNCS = new Set(['get-script', 'premium-key-check', 'presence', 'report-tamper']);
 const HIDDEN = /^\/(src|supabase|\.git|\.github|node_modules)(\/|$)|\.(md|jsonc)$/i;
@@ -74,6 +81,7 @@ function plain(status, text) {
 }
 
 // Proxies one public file from the scripts repo. Short edge cache so a push goes live within a minute.
+// Lua files get every raw GitHub repo URL rewritten to zentynal.com.
 async function proxyFile(name, type) {
   let r;
   try {
@@ -82,9 +90,12 @@ async function proxyFile(name, type) {
     return plain(502, 'unavailable');
   }
   if (!r.ok) return plain(502, 'unavailable');
-  return new Response(r.body, {
-    headers: { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
-  });
+  const headers = { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };
+  if (/\.lua$/i.test(name)) {
+    const text = await r.text();
+    return new Response(text.split(RAW).join(SITE), { headers: headers });
+  }
+  return new Response(r.body, { headers: headers });
 }
 
 // Proxies a POST to one Supabase edge function. Only the listed functions are reachable.
