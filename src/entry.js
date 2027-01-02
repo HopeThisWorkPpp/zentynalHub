@@ -1,6 +1,26 @@
-// Wraps the key-system Worker (src/index.js) and adds the public games API for the website.
-//   GET /api/games -> { ok, count, games: [{ name, place_id, tier, places }] }
+// Wraps the key-system Worker (src/index.js) and adds:
+//   GET  /api/games            -> public games list for the website
+//   GET  /l                    -> loader.lua   (proxied, so the raw GitHub URL is never shown)
+//   GET  /hub.lua, /lib.lua    -> ZentynalHub.lua, ZentynalLib.lua (proxied)
+//   GET  /games.json           -> games.json (proxied)
+//   POST /api/<function>       -> Supabase edge function (get-script, premium-key-check, presence, report-tamper)
+// It also hides repo internals (src/, supabase/, wrangler.jsonc, *.md) that the assets binding would otherwise serve,
+// skins the Worker-rendered key pages (/go, /getkey, /claim) and points the public pages at zentynal.com/l and /key.
 import base from './index.js';
+
+const RAW = 'https://raw.githubusercontent.com/HopeThisWorkPpp/Beyond-nen/main/';
+const OLD_LOADER = RAW + 'loader.lua';
+const NEW_LOADER = 'https://zentynal.com/l';
+
+const FILES = {
+  '/l': ['loader.lua', 'text/plain; charset=utf-8'],
+  '/hub.lua': ['ZentynalHub.lua', 'text/plain; charset=utf-8'],
+  '/lib.lua': ['ZentynalLib.lua', 'text/plain; charset=utf-8'],
+  '/games.json': ['games.json', 'application/json; charset=utf-8'],
+};
+const FUNCS = new Set(['get-script', 'premium-key-check', 'presence', 'report-tamper']);
+const HIDDEN = /^\/(src|supabase|\.git|\.github|node_modules)(\/|$)|\.(md|jsonc)$/i;
+const KEY_PAGES = /^\/(go(\/.*)?|getkey|claim|workink\/return)$/;
 
 // Premium games have no name column in Supabase, so map their main place id to a display name.
 const PREMIUM_NAMES = { '124235162470177': 'Practical Basketball' };
@@ -49,10 +69,82 @@ async function gamesApi(env, ctx) {
   return res;
 }
 
+function plain(status, text) {
+  return new Response(text, { status: status, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
+
+// Proxies one public file from the scripts repo. Short edge cache so a push goes live within a minute.
+async function proxyFile(name, type) {
+  let r;
+  try {
+    r = await fetch(RAW + encodeURI(name), { cf: { cacheTtl: 60, cacheEverything: true } });
+  } catch (e) {
+    return plain(502, 'unavailable');
+  }
+  if (!r.ok) return plain(502, 'unavailable');
+  return new Response(r.body, {
+    headers: { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
+  });
+}
+
+// Proxies a POST to one Supabase edge function. Only the listed functions are reachable.
+async function proxyFn(request, env, name) {
+  if (request.method !== 'POST') return plain(405, 'method not allowed');
+  const headers = new Headers({ 'Content-Type': request.headers.get('Content-Type') || 'application/json' });
+  const ip = request.headers.get('CF-Connecting-IP');
+  if (ip) headers.set('X-Forwarded-For', ip);
+  let r;
+  try {
+    r = await fetch(env.SUPABASE_URL + '/functions/v1/' + name, { method: 'POST', headers: headers, body: request.body });
+  } catch (e) {
+    return new Response(JSON.stringify({ ok: false, error: 'unreachable' }), {
+      status: 502,
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+    });
+  }
+  return new Response(r.body, {
+    status: r.status,
+    headers: { 'Content-Type': r.headers.get('Content-Type') || 'application/json', 'Cache-Control': 'no-store' },
+  });
+}
+
+const FONTS =
+  '<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Fraunces:ital,wght@1,400&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">' +
+  '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/key.css">';
+
+function isHtml(res) {
+  return (res.headers.get('Content-Type') || '').indexOf('text/html') >= 0;
+}
+
+// Worker-rendered key pages: add the site fonts and key.css.
+function skinKeyPage(res) {
+  if (!isHtml(res)) return res;
+  return new HTMLRewriter()
+    .on('head', { element(e) { e.append(FONTS, { html: true }); } })
+    .transform(res);
+}
+
+// Static site pages: show the proxied loader URL and send Get Key buttons to the designed /key page.
+function skinSitePage(res) {
+  if (!isHtml(res)) return res;
+  return new HTMLRewriter()
+    .on('a[href="/go"]', { element(e) { e.setAttribute('href', '/key'); } })
+    .on('code', {
+      text(t) {
+        if (t.text.indexOf(OLD_LOADER) >= 0) t.replace(t.text.split(OLD_LOADER).join(NEW_LOADER));
+      },
+    })
+    .transform(res);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (request.method === 'GET' && url.pathname.replace(/\/+$/, '') === '/api/games') {
+    const p = url.pathname.replace(/\/+$/, '') || '/';
+
+    if (HIDDEN.test(p)) return plain(404, 'not found');
+
+    if (request.method === 'GET' && p === '/api/games') {
       try {
         return await gamesApi(env, ctx);
       } catch (e) {
@@ -62,6 +154,19 @@ export default {
         });
       }
     }
-    return base.fetch(request, env, ctx);
+
+    if (request.method === 'GET' && FILES[p]) return proxyFile(FILES[p][0], FILES[p][1]);
+
+    if (p.indexOf('/api/') === 0) {
+      const name = p.slice('/api/'.length);
+      if (FUNCS.has(name)) return proxyFn(request, env, name);
+      return plain(404, 'not found');
+    }
+
+    const res = await base.fetch(request, env, ctx);
+    if (request.method !== 'GET') return res;
+    if (KEY_PAGES.test(p)) return skinKeyPage(res);
+    if (p === '/key') return res;
+    return skinSitePage(res);
   },
 };
